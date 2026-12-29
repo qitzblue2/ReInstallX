@@ -273,8 +273,8 @@ public sealed class BackupEngine(Platform platform, HandlerCatalog handlers)
                     // winget downloads from the publisher's address and checks the hash published in the package source.
                     var args = new List<string> { "download", "--id", pkg.Id, "--exact", "--source", "winget", "-d", dir, "--skip-dependencies", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity" };
                     if (app.Version is { Length: > 0 } v && WingetScanner.PackageId().IsMatch(v)) args.AddRange(["--version", v]);
-                    var r = await platform.Processes.RunAsync(new() { File = winget, Args = args, Timeout = TimeSpan.FromMinutes(20) }, ct);
-                    if (!r.Ok && args.Contains("--version") && handlers.Find(app)?.IgnoreVersion == true) r = await platform.Processes.RunAsync(new() { File = winget, Args = args.Take(args.Count - 2).ToList(), Timeout = TimeSpan.FromMinutes(20) }, ct);
+                    var r = await Restore.Winget.RunAsync(platform.Processes, new() { File = winget, Args = args, Timeout = TimeSpan.FromMinutes(20) }, ct);
+                    if (!r.Ok && args.Contains("--version") && handlers.Find(app)?.IgnoreVersion == true) r = await Restore.Winget.RunAsync(platform.Processes, new() { File = winget, Args = args.Take(args.Count - 2).ToList(), Timeout = TimeSpan.FromMinutes(20) }, ct);
                     if (r.Ok && Directory.Exists(dir))
                     {
                         file = Directory.EnumerateFiles(dir).FirstOrDefault(f => !f.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase));

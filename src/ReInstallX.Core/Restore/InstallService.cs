@@ -55,17 +55,32 @@ public sealed class InstalledSoftware(Platform platform)
     private static bool IsConda(AppItem i) => i.Runtime?.Vendor is "Anaconda" or "Miniconda" or "Miniforge";
 }
 
-public sealed partial class InstallService(Platform platform, HandlerCatalog handlers, BackupStore store, InstalledSoftware installed, IRestoreInteraction ask, RestoreOptions options, Action<string> output)
+/// <summary>winget's documented exit codes, and the one way it is started for installations and downloads.</summary>
+public static class Winget
 {
-    private static class Winget
+    private const int InternalError = unchecked((int)0x8A150001), DownloadFailed = unchecked((int)0x8A150008), SourceDataMissing = unchecked((int)0x8A15000F);
+    public static TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(8);
+
+    /// <summary>Runs winget, trying again after errors that usually pass by themselves.</summary>
+    public static async Task<ProcessResult> RunAsync(IProcessRunner run, ProcessRequest request, CancellationToken ct)
     {
-        public const int NoApplicationsFound = unchecked((int)0x8A150014), NoManifest = unchecked((int)0x8A150017), NoApplicableInstaller = unchecked((int)0x8A150010),
-            UpdateNotApplicable = unchecked((int)0x8A15002B), AlreadyInstalled = unchecked((int)0x8A150061), HashMismatch = unchecked((int)0x8A150011), ProhibitsElevation = unchecked((int)0x8A150056),
-            InUse = unchecked((int)0x8A150101), InstallInProgress = unchecked((int)0x8A150102), FileInUse = unchecked((int)0x8A150103), DiskFull = unchecked((int)0x8A150105), NoNetwork = unchecked((int)0x8A150107),
-            RebootToFinish = unchecked((int)0x8A150109), RebootForInstall = unchecked((int)0x8A15010A), RebootInitiated = unchecked((int)0x8A15010B), Cancelled = unchecked((int)0x8A15010C),
-            AlreadyInstalled2 = unchecked((int)0x8A15010D), Downgrade = unchecked((int)0x8A15010E), BlockedByPolicy = unchecked((int)0x8A15010F), BlockedByPolicy2 = unchecked((int)0x8A15003A), PackageInUseByApp = unchecked((int)0x8A150111);
+        for (var attempt = 1; ; attempt++)
+        {
+            var r = await run.RunAsync(request, ct);
+            if (attempt == 3 || r.ExitCode is not (InternalError or DownloadFailed or SourceDataMissing or InstallInProgress)) return r;
+            await Task.Delay(RetryDelay * attempt, ct);
+        }
     }
 
+    public const int NoApplicationsFound = unchecked((int)0x8A150014), NoManifest = unchecked((int)0x8A150017), NoApplicableInstaller = unchecked((int)0x8A150010),
+        UpdateNotApplicable = unchecked((int)0x8A15002B), AlreadyInstalled = unchecked((int)0x8A150061), HashMismatch = unchecked((int)0x8A150011), ProhibitsElevation = unchecked((int)0x8A150056),
+        InUse = unchecked((int)0x8A150101), InstallInProgress = unchecked((int)0x8A150102), FileInUse = unchecked((int)0x8A150103), DiskFull = unchecked((int)0x8A150105), NoNetwork = unchecked((int)0x8A150107),
+        RebootToFinish = unchecked((int)0x8A150109), RebootForInstall = unchecked((int)0x8A15010A), RebootInitiated = unchecked((int)0x8A15010B), Cancelled = unchecked((int)0x8A15010C),
+        AlreadyInstalled2 = unchecked((int)0x8A15010D), Downgrade = unchecked((int)0x8A15010E), BlockedByPolicy = unchecked((int)0x8A15010F), BlockedByPolicy2 = unchecked((int)0x8A15003A), PackageInUseByApp = unchecked((int)0x8A150111);
+}
+
+public sealed partial class InstallService(Platform platform, HandlerCatalog handlers, BackupStore store, InstalledSoftware installed, IRestoreInteraction ask, RestoreOptions options, Action<string> output)
+{
     public async Task<StepResult> InstallAsync(ManifestItem item, CancellationToken ct)
     {
         var app = item.App;
@@ -143,7 +158,7 @@ public sealed partial class InstallService(Platform platform, HandlerCatalog han
         string? version = null;
         if (p.Manager == "winget" && p.Version is { Length: > 0 } want && want != "Unknown" && handler?.IgnoreVersion != true)
         {
-            var list = await platform.Processes.RunAsync(new() { File = winget, Args = ["show", .. common, "--versions"], Encoding = Encoding.UTF8 }, ct);
+            var list = await Winget.RunAsync(platform.Processes, new() { File = winget, Args = ["show", .. common, "--versions"], Encoding = Encoding.UTF8 }, ct);
             if (!list.Ok) return new(StepState.Failed, Explain(list, app));
             var versions = Versions(list.Output);
             version = versions.FirstOrDefault(v => v == want) ?? versions.FirstOrDefault(v => Text.CompareVersions(v, want) == 0);
@@ -157,7 +172,7 @@ public sealed partial class InstallService(Platform platform, HandlerCatalog han
             args.Remove("--silent");
             args.AddRange(["--override", "--passive --wait --norestart " + string.Join(' ', vs.Items.Where(i => PackageCommands.PackageName().IsMatch(i.Name)).Select(i => "--add " + i.Name))]);
         }
-        var r = await platform.Processes.RunAsync(new() { File = winget, Args = args, Timeout = TimeSpan.FromMinutes(vs is null ? 45 : 180), OnOutput = output, Encoding = Encoding.UTF8 }, ct);
+        var r = await Winget.RunAsync(platform.Processes, new() { File = winget, Args = args, Timeout = TimeSpan.FromMinutes(vs is null ? 45 : 180), OnOutput = output, Encoding = Encoding.UTF8 }, ct);
         var label = $"Installed {(version is null ? "the current version" : "version " + version)} with {Analyzer.Label(p.Manager)}.";
         return r.ExitCode switch
         {

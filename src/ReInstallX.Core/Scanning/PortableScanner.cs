@@ -12,7 +12,7 @@ public sealed class PortableScanner : IScanner
 {
     public string Name => "Portable applications";
     private static readonly string[] Markers = ["portable.txt", "portable.dat", "portable.ini", "portable_mode.txt", ".portable", "portable", "doLocalConf.xml"];
-    private static readonly string[] SkipDirs = ["Windows", "Program Files", "Program Files (x86)", "ProgramData", "Users", "PerfLogs", "Recovery", "$*", "System Volume Information", "MSOCache", "Intel", "AMD", "NVIDIA", "Drivers", "SteamLibrary", "Epic Games", "Games", "XboxGames", "WindowsApps", "node_modules", ".*", "ReInstallX_Backup"];
+    private static readonly string[] SkipDirs = ["Windows", "Program Files", "Program Files (x86)", "ProgramData", "Users", "PerfLogs", "Recovery", "$*", "System Volume Information", "MSOCache", "Intel", "AMD", "NVIDIA", "Drivers", "SteamLibrary", "Epic Games", "Games", "XboxGames", "WindowsApps", "node_modules", "bin", ".*", "ReInstallX_Backup"];
 
     public Task ScanAsync(ScanContext ctx, CancellationToken ct)
     {
@@ -69,6 +69,9 @@ public sealed class PortableScanner : IScanner
                     else if (kv[0] == "DisplayVersion") version = kv[1].Trim();
                 }
             var exes = Directory.EnumerateFiles(dir, "*.exe").Where(e => !RegistryScanner.LooksLikeUninstaller(e)).ToList();
+            // Many tools are unpacked with their programs in "bin" and supporting files next to it.
+            var nested = exes.Count == 0 && new[] { "lib", "conf", "share", "include", "etc", "modules" }.Any(d => Directory.Exists(Path.Combine(dir, d))) && Directory.Exists(Path.Combine(dir, "bin"));
+            if (nested) exes = Directory.EnumerateFiles(Path.Combine(dir, "bin"), "*.exe").ToList();
             if (exes.Count == 0) return null;
             // A folder with an uninstaller was installed, not unpacked.
             if (Directory.EnumerateFiles(dir, "unins*.exe").Any()) return null;
@@ -77,10 +80,10 @@ public sealed class PortableScanner : IScanner
             var marker = Markers.FirstOrDefault(m => File.Exists(Path.Combine(dir, m)));
             genuine |= marker is not null;
             var v = FileVersionInfo.GetVersionInfo(main);
-            if (version is null && !string.IsNullOrWhiteSpace(v.ProductName)) name = v.ProductName.Trim();
+            if (!nested && version is null && !string.IsNullOrWhiteSpace(v.ProductName)) name = v.ProductName.Trim();
             return new AppItem
             {
-                Name = name, Publisher = publisher ?? v.CompanyName?.Trim(), Version = version ?? v.ProductVersion?.Split('+')[0].Trim(), InstallLocation = dir, ExecutablePath = main,
+                Name = name, Publisher = publisher ?? (nested ? null : v.CompanyName?.Trim()), Version = version ?? (nested ? null : v.ProductVersion?.Split('+')[0].Trim()), InstallLocation = dir, ExecutablePath = main,
                 Method = InstallMethod.Portable, Category = ItemCategory.Utilities, Sources = ["Portable application folder"],
                 InstallDate = ScanContext.CreatedOn(dir),
                 Compatibility = genuine ? Compatibility.FullyPortable : Compatibility.ManualRestore,

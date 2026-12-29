@@ -14,12 +14,15 @@ namespace ReInstallX.Windows.Tests;
 /// <summary>These run against the actual Windows installation of the build machine.</summary>
 public sealed class RealMachineTests(ITestOutputHelper log)
 {
+    private sealed class Stages(Action<ScanProgress> a) : IProgress<ScanProgress> { public void Report(ScanProgress p) => a(p); }
     private readonly Platform _p = WindowsPlatform.Create();
 
     [Fact]
     public async Task Scan_finds_real_software()
     {
-        var r = await new PcScanner(_p, HandlerCatalog.Load()).ScanAsync(new());
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var r = await new PcScanner(_p, HandlerCatalog.Load()).ScanAsync(new(), new Stages(s => log.WriteLine($"{clock.Elapsed.TotalSeconds,6:0.0}s {s.Stage}")));
+        log.WriteLine($"{clock.Elapsed.TotalSeconds,6:0.0}s finished");
         if (Environment.GetEnvironmentVariable("RIX_OUT") is { } dir)
         {
             Directory.CreateDirectory(dir);
@@ -101,7 +104,7 @@ public sealed class RealMachineTests(ITestOutputHelper log)
         var missing = new List<string>();
         await Parallel.ForEachAsync(ids, new ParallelOptions { MaxDegreeOfParallelism = 6 }, async (id, ct) =>
         {
-            var r = await _p.Processes.RunAsync(new() { File = winget, Args = ["show", "--id", id, "--exact", "--source", "winget", "--accept-source-agreements", "--disable-interactivity"] }, ct);
+            var r = await ReInstallX.Core.Restore.Winget.RunAsync(_p.Processes, new() { File = winget, Args = ["show", "--id", id, "--exact", "--source", "winget", "--accept-source-agreements", "--disable-interactivity"] }, ct);
             if (!r.Ok) lock (missing) missing.Add($"{id} (0x{r.ExitCode:X8})");
         });
         Assert.True(missing.Count == 0, "Missing: " + string.Join(", ", missing.Order()));

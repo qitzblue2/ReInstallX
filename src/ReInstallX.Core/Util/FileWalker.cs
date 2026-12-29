@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using ReInstallX.Core.Model;
 
 namespace ReInstallX.Core.Util;
@@ -67,6 +68,24 @@ public static class FileWalker
         long b = 0; var n = 0;
         foreach (var f in Walk(root, include, exclude, null, ct)) { b += f.Size; n++; }
         return (b, n);
+    }
+
+    /// <summary>Total size of a folder from the directory listing alone, without opening a file. Null when it takes too long.</summary>
+    public static long? QuickSize(string folder, CancellationToken limit)
+    {
+        var sizes = new FileSystemEnumerable<long>(folder, (ref FileSystemEntry e) => e.IsDirectory ? 0 : e.Length,
+            new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint, BufferSize = 64 * 1024 });
+        long total = 0; var n = 0;
+        try
+        {
+            foreach (var s in sizes)
+            {
+                total += s;
+                if (++n % 256 == 0 && limit.IsCancellationRequested) return null;
+            }
+            return total;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 }
 

@@ -34,6 +34,7 @@ public sealed class PcScanner(Platform platform, HandlerCatalog handlers)
         {
             var items = ItemMerger.Merge(ctx.Items);
             foreach (var i in items) handlers.Apply(i, ctx.Paths);
+            items = ItemMerger.Merge(items); // handlers add package names, which can reveal that two entries are one program
             Analyzer.Analyze(ctx, items);
             DataAssociator.Associate(items, ctx.Paths);
             foreach (var i in items.Where(i => i.Compatibility is Compatibility.ManualRestore && i.Data.Count > 0 && i.Method is InstallMethod.Exe or InstallMethod.Msi && i.Category != ItemCategory.DriversAndHardware))
@@ -49,7 +50,9 @@ public sealed class PcScanner(Platform platform, HandlerCatalog handlers)
         return result;
     }
 
-    public static void Measure(IEnumerable<AppItem> items, KnownPaths paths, CancellationToken ct = default)
+    public static TimeSpan SizeBudget { get; set; } = TimeSpan.FromSeconds(20);
+
+    public static void Measure(IReadOnlyCollection<AppItem> items, KnownPaths paths, CancellationToken ct = default)
     {
         Parallel.ForEach(items, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, item =>
         {
@@ -63,9 +66,15 @@ public sealed class PcScanner(Platform platform, HandlerCatalog handlers)
                 }
             }
             item.Data.RemoveAll(d => d.FileCount == 0);
-            // Programs that do not declare a size are measured on disk. Games and SDKs already know theirs.
-            if (item.SizeBytes == 0 && item.InstallLocation is { Length: > 3 } dir && item.Method != InstallMethod.BuiltIn && Directory.Exists(dir))
-                item.SizeBytes = FileWalker.Measure(dir, [], [], ct).Bytes;
         });
+        // Programs that do not declare a size are measured on disk. That number is only information, so it must not keep
+        // the user waiting: what cannot be measured in time is shown as unknown.
+        using var timer = new CancellationTokenSource(SizeBudget);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct, timer.Token);
+        Parallel.ForEach(items.Where(i => i.SizeBytes == 0 && i.Method != InstallMethod.BuiltIn && i.InstallLocation is { Length: > 3 }), new ParallelOptions { MaxDegreeOfParallelism = 8 }, item =>
+        {
+            if (!limit.IsCancellationRequested && Directory.Exists(item.InstallLocation)) item.SizeBytes = FileWalker.QuickSize(item.InstallLocation, limit.Token) ?? 0;
+        });
+        ct.ThrowIfCancellationRequested();
     }
 }

@@ -66,6 +66,26 @@ public sealed class RestoreTests : IDisposable
         Assert.False(RestoreEngine.HasUnfinished(o, m));
     }
 
+    [Theory]
+    [InlineData(0x8A150001, 3, StepState.Done)] // internal error: passes by itself
+    [InlineData(0x8A150014, 1, StepState.Failed)] // no such package: trying again is pointless
+    public async Task Passing_winget_errors_are_tried_again(uint code, int calls, StepState expected)
+    {
+        var m = await Backup(BackupTests.Sample(_old));
+        var works = _new.Processes.Handler;
+        var n = 0;
+        _new.Processes.Handler = (f, a) => a[0] == "install" && ++n < 3 ? new(unchecked((int)code), "", "") : works(f, a);
+        var delay = Winget.RetryDelay;
+        Winget.RetryDelay = TimeSpan.Zero;
+        try
+        {
+            var e = Engine(m);
+            await e.RunAsync();
+            Assert.Equal((expected, calls), (e.Steps[0].State, n));
+        }
+        finally { Winget.RetryDelay = delay; }
+    }
+
     [Fact]
     public async Task A_step_retried_while_others_still_run_gets_its_turn()
     {

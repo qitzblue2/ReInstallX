@@ -83,6 +83,7 @@ public sealed class HandlerCatalog
         if (Find(item) is not { } h) return;
         item.HandlerId = h.Id;
         if (item.Runtime is null) item.Category = h.Category;
+        if (item.Method == InstallMethod.Msix) item.Name = h.Name; // Store packages often have odd short names
         item.RequiresSpecialHandling |= h.RequiresSpecialHandling;
         if (h.Winget is not null && item.Runtime is null && item.Package("winget") is null && item.Method is not InstallMethod.Portable)
             item.Packages.Add(new("winget", h.Winget, item.Method == InstallMethod.Msix ? null : item.Version, "winget"));

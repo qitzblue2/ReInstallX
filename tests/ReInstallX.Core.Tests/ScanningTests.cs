@@ -186,6 +186,50 @@ public sealed class ScanningTests : IDisposable
         Assert.Equal(("Unreal Engine 5.4", ItemCategory.DevelopmentTools), (epic.Items[0].Name, epic.Items[0].Category));
     }
 
+    private sealed class Fixed(params AppItem[] items) : IScanner
+    {
+        public string Name => "Fixed";
+        public Task ScanAsync(ScanContext ctx, CancellationToken ct) { ctx.Items.AddRange(items); return Task.CompletedTask; }
+    }
+
+    [Fact]
+    public async Task Entries_that_turn_out_to_be_the_same_package_are_joined()
+    {
+        var store = new AppItem { Name = "Terminal", Version = "1.23.1", Method = InstallMethod.Msix, Details = { ["PackageName"] = "Microsoft.WindowsTerminal", ["PackageFamilyName"] = "Microsoft.WindowsTerminal_x" } };
+        var winget = new AppItem { Name = "Windows Terminal", Version = "1.23.1", Method = InstallMethod.Winget, Packages = { new("winget", "Microsoft.WindowsTerminal", "1.23.1", "winget") } };
+        var r = await new PcScanner(_pc.Platform, HandlerCatalog.Load()) { Scanners = [new Fixed(store, winget)] }.ScanAsync(new());
+        Assert.Equal("Windows Terminal", Assert.Single(r.Items).Name);
+    }
+
+    [Fact]
+    public async Task Unpacked_tools_are_listed_by_their_folder_not_by_a_file_in_bin()
+    {
+        _pc.Write(@"%USERPROFILE%\Tools\Apache24\bin\brotli.exe");
+        _pc.Write(@"%USERPROFILE%\Tools\Apache24\conf\httpd.conf");
+        _pc.Write(@"%USERPROFILE%\Tools\bin\loose.exe");
+        var ctx = await Run(new PortableScanner());
+        var item = Assert.Single(ctx.Items);
+        Assert.Equal(("Apache24", _pc.Path_(@"%USERPROFILE%\Tools\Apache24")), (item.Name, item.InstallLocation));
+    }
+
+    [Fact]
+    public async Task Sizes_that_take_too_long_are_unknown_instead_of_wrong()
+    {
+        _pc.Write(@"%PROGRAMFILES%\Big\a.bin", new string('x', 1000));
+        _pc.Write(@"%PROGRAMFILES%\Big\sub\b.bin", new string('x', 500));
+        AppItem App() => new() { Name = "Big", Method = InstallMethod.Exe, InstallLocation = _pc.Path_(@"%PROGRAMFILES%\Big") };
+        var scanner = new PcScanner(_pc.Platform, HandlerCatalog.Load()) { Scanners = [new Fixed(App())] };
+        Assert.Equal(1500, (await scanner.ScanAsync(new())).Items.Single().SizeBytes);
+        var budget = PcScanner.SizeBudget;
+        try
+        {
+            PcScanner.SizeBudget = TimeSpan.Zero;
+            var again = new PcScanner(_pc.Platform, HandlerCatalog.Load()) { Scanners = [new Fixed(App())] };
+            Assert.Equal(0, (await again.ScanAsync(new())).Items.Single().SizeBytes);
+        }
+        finally { PcScanner.SizeBudget = budget; }
+    }
+
     [Fact]
     public async Task Portable_detection_only_promises_portability_when_the_layout_proves_it()
     {
