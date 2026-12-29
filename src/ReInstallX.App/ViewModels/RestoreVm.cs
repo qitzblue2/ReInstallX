@@ -115,6 +115,7 @@ public sealed partial class RestoreVm : PageVm, IRestoreInteraction
     [ObservableProperty] public partial string Headline { get; set; } = "";
     [ObservableProperty] public partial bool Working { get; set; }
     [ObservableProperty] public partial string? ReportPath { get; set; }
+    public bool HasFailed => Steps.Any(s => s.Step.State == StepState.Failed);
 
     public RestoreVm(MainVm main) { _main = main; main.Services.DrivesChanged += () => { if (Stage == RestoreStage.Find) Shown(); }; }
 
@@ -247,6 +248,7 @@ public sealed partial class RestoreVm : PageVm, IRestoreInteraction
             Working = false; Output = ""; _cts.Dispose(); _cts = null;
             foreach (var s in Steps) s.Update();
             Count();
+            OnPropertyChanged(nameof(HasFailed));
             try { ReportPath = _engine!.WriteReport(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Headline += " The report could not be written: " + e.Message; }
         }
     }
