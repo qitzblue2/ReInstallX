@@ -69,7 +69,7 @@ public sealed partial class ScanVm(MainVm main) : PageVm
     [ObservableProperty] public partial string? Error { get; set; }
     public bool HasResult => main.Services.Scan is not null && !Running;
     public string Summary => main.Services.Scan is { } s ? $"{s.Items.Count} items found on {Display.When(s.CompletedUtc)}." : "";
-    public IEnumerable<KeyValuePair<string, string>> Counts => main.Services.Scan?.Items.GroupBy(i => i.Category).OrderBy(g => g.Key).Select(g => KeyValuePair.Create(Display.Category(g.Key), g.Count().ToString())).Append(KeyValuePair.Create("Environment Variables", main.Services.Scan.Environment.Count(e => !e.WindowsDefault).ToString())) ?? [];
+    public IEnumerable<KeyValuePair<string, string>> Counts => main.Selection.Items.GroupBy(i => i.App.Category).OrderBy(g => g.Key).Select(g => KeyValuePair.Create(Display.Category(g.Key), g.Count().ToString()));
     public IReadOnlyList<string> Warnings => main.Services.Scan?.Warnings ?? [];
     public bool HasWarnings => Warnings.Count > 0 && !Running;
     public override void Shown() => OnPropertyChanged(string.Empty);

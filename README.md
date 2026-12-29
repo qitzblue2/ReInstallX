@@ -4,6 +4,8 @@ ReInstallX is a Windows desktop application for people who are about to reset or
 backs up the applications, development environments and data you choose to a USB drive, and brings them back afterwards
 when you press **REINSTALL MY APPS**.
 
+![The restore page, opened from the backup drive](docs/restore.png)
+
 Windows 10 (version 1809 or later) and Windows 11, 64-bit. Works with standard and administrator accounts.
 
 - [Install](#install)

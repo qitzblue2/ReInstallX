@@ -20,7 +20,7 @@ public static class Display
     public static string CategoryIcon(ItemCategory c) => c switch
     {
         ItemCategory.DevelopmentTools => "\uEC7A", ItemCategory.ProgrammingLanguages => "\uE943", ItemCategory.Games => "\uE7FC", ItemCategory.Utilities => "\uE90F", ItemCategory.DriversAndHardware => "\uE950",
-        ItemCategory.WindowsComponents => "\uE782", ItemCategory.UserData => "\uE8B7", ItemCategory.EnvironmentVariables => "\uE8FD", ItemCategory.SystemConfigurations => "\uE713", _ => "\uE71D"
+        ItemCategory.WindowsComponents => "\uE770", ItemCategory.UserData => "\uE8B7", ItemCategory.EnvironmentVariables => "\uE8FD", ItemCategory.SystemConfigurations => "\uE713", _ => "\uE71D"
     };
 
     public static string Compatibility(Compatibility c) => c switch
