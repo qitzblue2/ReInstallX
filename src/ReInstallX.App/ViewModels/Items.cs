@@ -151,7 +151,7 @@ public sealed partial class SelectionModel : ObservableObject
     }
 
     /// <summary>What a person usually wants back. Drivers, components and whole Linux systems are left for them to add.</summary>
-    private static bool Recommended(AppItem a) => a.Compatibility != Compatibility.Unsupported && a.Category != ItemCategory.DriversAndHardware && a.HandlerId != "wsl" && a.Id is not ("folder-downloads" or "folder-videos") && !(a.Compatibility == Compatibility.ManualRestore && a.Method == InstallMethod.Portable);
+    private static bool Recommended(AppItem a) => a.Compatibility != Compatibility.Unsupported && a.Category != ItemCategory.DriversAndHardware && !a.Details.ContainsKey("Included in SDK") && a.HandlerId != "wsl" && a.Id is not ("folder-downloads" or "folder-videos") && !(a.Compatibility == Compatibility.ManualRestore && a.Method == InstallMethod.Portable);
 
     public void SetAll(IEnumerable<ItemVm> items, bool on) { _busy = true; foreach (var i in items) i.Selected = on; _busy = false; Changed?.Invoke(); }
 

@@ -121,7 +121,7 @@ public sealed partial class JavaScanner : IScanner
             var v = version(h) ?? "";
             var item = new AppItem
             {
-                Id = homes.Count > 1 ? Text.Slug(id + "-" + v) : id, Name = $"{name} {v}".Trim(), Version = v, Category = ItemCategory.DevelopmentTools, InstallLocation = h,
+                Id = homes.Count > 1 ? Text.Slug(id + "-" + v) : id, Name = name, Version = v, Category = ItemCategory.DevelopmentTools, InstallLocation = h,
                 ExecutablePath = Path.Combine(h, "bin", script), Method = InstallMethod.Archive, HandlerId = id, Sources = ["Java detection"], InstallDate = ScanContext.CreatedOn(h),
                 Runtime = new() { Family = id, Version = v, Major = v, Home = ctx.Paths.Tokenize(h) }, Dependencies = ["java"],
                 Notes = [$"{name} is a self-contained folder and is copied as it is."]

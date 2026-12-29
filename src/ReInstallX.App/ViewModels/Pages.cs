@@ -27,7 +27,7 @@ public sealed partial class DashboardVm : PageVm
     private ScanResult? Scan => _main.Services.Scan;
     public bool IsNew => Scan is null;
     public bool HasScan => Scan is not null;
-    public string LastScan => Scan is null ? "Never" : Display.When(Scan.CompletedUtc);
+    public string LastScan => Scan is null ? "Never" : Scan.CompletedUtc.ToLocalTime().ToString("g");
     public string Applications => (Scan?.Items.Count(i => !i.IsDevelopment && i.Category is not (ItemCategory.UserData or ItemCategory.SystemConfigurations or ItemCategory.WindowsComponents or ItemCategory.DriversAndHardware)) ?? 0).ToString();
     public string DevTools => (Scan?.Items.Count(i => i.IsDevelopment) ?? 0).ToString();
     public string BackupSize => Text.Size(_main.Selection.BackupBytes);
@@ -174,7 +174,7 @@ public sealed partial class BackupVm : PageVm
     private readonly MainVm _main;
     private CancellationTokenSource? _cts;
     public ObservableCollection<DestinationVm> Destinations { get; } = [];
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(CreateCommand))] public partial DestinationVm? Destination { get; set; }
+    [ObservableProperty] public partial DestinationVm? Destination { get; set; }
     [ObservableProperty] public partial bool Encrypt { get; set; }
     [ObservableProperty] public partial bool Credentials { get; set; }
     public string Password { get; set; } = "";
@@ -260,7 +260,7 @@ public sealed partial class BackupVm : PageVm
         catch (Exception e) { Show(e.Message, "Bad"); }
         finally { Running = false; _cts.Dispose(); _cts = null; LoadDrives(); }
     }
-    private bool CanCreate() => !Running && Destination is not null;
+    private bool CanCreate() => !Running;
     [RelayCommand] private void Stop() => _cts?.Cancel();
 }
 

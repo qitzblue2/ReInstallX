@@ -24,13 +24,20 @@ jobs:
         with: { name: diagnostics, path: out, if-no-files-found: ignore }
       - name: Publish single-file exe
         run: dotnet publish src/ReInstallX.App -c Release -p:PublishSingleFile=true -o publish
-      - name: Capture UI
+      - name: Walk through the app
         shell: pwsh
         run: |
-          $p = Start-Process publish/ReInstallX.exe -ArgumentList '--screenshots','shots' -PassThru
-          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'UI capture timed out' }
-          if ($p.ExitCode -ne 0) { throw "exit $($p.ExitCode)" }
-          Get-ChildItem shots
+          function Run($exe, $list) {
+            $p = Start-Process $exe -ArgumentList $list -PassThru
+            if (-not $p.WaitForExit(600000)) { $p.Kill(); throw 'timed out' }
+            if ($p.ExitCode -ne 0) { Get-Content data*/errors.log; throw "exit $($p.ExitCode)" }
+          }
+          # scan, back up and restore through the real pages
+          Run publish/ReInstallX.exe @('--data',"$pwd/data",'--screenshots',"$pwd/shots",'--walkthrough',"$pwd/usb")
+          if (-not (Test-Path usb/ReInstallX_Backup/ReInstallX.exe)) { throw 'launcher missing on the drive' }
+          # the copy on the drive must open the backup by itself
+          Run usb/ReInstallX_Backup/ReInstallX.exe @('--data',"$pwd/data2",'--screenshots',"$pwd/shots/from-drive")
+          Get-ChildItem usb -Recurse | Select-Object -ExpandProperty FullName
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: shots }

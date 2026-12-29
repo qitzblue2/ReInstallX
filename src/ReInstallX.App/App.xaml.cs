@@ -27,7 +27,7 @@ public partial class App : Application
             var window = new MainWindow(services);
             MainWindow = window;
             window.Show();
-            if (Arg("--screenshots") is { } shots) { await Screenshots.CaptureAsync(window, services, shots, Arg("--backup")); Shutdown(); }
+            if (Arg("--screenshots") is { } shots) { await Screenshots.CaptureAsync(window, services, shots, Arg("--walkthrough")); Shutdown(); }
         }
         catch (Exception x)
         {
