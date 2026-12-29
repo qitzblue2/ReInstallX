@@ -1,8 +1,5 @@
-<Window x:Class="ReInstallX.App.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ReInstallX" Width="1240" Height="820" MinWidth="980" MinHeight="640"
-        WindowStartupLocation="CenterScreen" Icon="Assets/ReInstallX.ico"
+<Window x:Class="ReInstallX.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ReInstallX" Width="1280" Height="840" MinWidth="980" MinHeight="640" WindowStartupLocation="CenterScreen" Icon="Assets/ReInstallX.ico"
         Background="{StaticResource WindowBg}" FontFamily="{StaticResource UiFont}">
     <Grid Background="{StaticResource WindowBg}">
         <Grid.ColumnDefinitions><ColumnDefinition Width="248"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -12,9 +9,25 @@
                     <Image Source="Assets/ReInstallX.ico" Width="30" Height="30" Margin="0,0,12,0"/>
                     <TextBlock Style="{StaticResource H2}" Text="ReInstallX" VerticalAlignment="Center"/>
                 </StackPanel>
-                <StackPanel x:Name="Nav"/>
+                <ItemsControl x:Name="Nav" Focusable="False" ItemsSource="{Binding Nav}">
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                        <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Tag="{Binding Icon}" Content="{Binding Name}" IsChecked="{Binding Active, Mode=OneWay}"
+                                     Command="{Binding DataContext.GoCommand, ElementName=Nav}" CommandParameter="{Binding Name}"/>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
             </DockPanel>
         </Border>
-        <ContentControl x:Name="Host" Grid.Column="1" Focusable="False"/>
+        <DockPanel Grid.Column="1">
+            <Border DockPanel.Dock="Top" Background="#1D3A6E" Padding="24,12" Visibility="{Binding Detected, Converter={StaticResource Vis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Link}" Foreground="White" Content="Not now" Command="{Binding DismissDetectedCommand}"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Open backup" Command="{Binding OpenDetectedCommand}"/>
+                    <TextBlock Style="{StaticResource Body}" VerticalAlignment="Center"><Run FontWeight="SemiBold" Text="ReInstallX backup detected."/><Run Text="{Binding Detected.Folder, Mode=OneWay}"/></TextBlock>
+                </DockPanel>
+            </Border>
+            <ContentControl x:Name="Host" Focusable="False" Content="{Binding Page}">
+                <ContentControl.RenderTransform><TranslateTransform x:Name="Slide"/></ContentControl.RenderTransform>
+            </ContentControl>
+        </DockPanel>
     </Grid>
 </Window>

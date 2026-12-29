@@ -113,9 +113,9 @@ public sealed class BackupEngine(Platform platform, HandlerCatalog handlers)
             }
             if (options.IncludeEnvironment)
             {
-                manifest.Environment = scan.Environment.Where(e => !e.WindowsDefault && (!e.Sensitive || options.IncludeCredentials)).Select(e => e with { Value = platform.Paths.TokenizeText(e.Value) }).ToList();
+                manifest.Environment = scan.Environment.Where(e => !e.WindowsDefault && !options.ExcludedVariables.Contains($"{e.Scope}:{e.Name}") && (!e.Sensitive || options.IncludeCredentials)).Select(e => e with { Value = platform.Paths.TokenizeText(e.Value) }).ToList();
                 foreach (var e in scan.Environment.Where(e => e.Sensitive && !options.IncludeCredentials)) manifest.Skipped.Add(new("Environment variable " + e.Name, "Looks like a password or key; credentials are switched off"));
-                manifest.PathEntries = scan.PathEntries.Where(p => !p.WindowsDefault).Select(p => p with { Value = platform.Paths.Tokenize(p.Value) }).ToList();
+                manifest.PathEntries = scan.PathEntries.Where(p => !p.WindowsDefault && !options.ExcludedVariables.Contains($"{p.Scope}:Path")).Select(p => p with { Value = platform.Paths.Tokenize(p.Value) }).ToList();
             }
 
             Report("Finishing", "Writing the list of contents");

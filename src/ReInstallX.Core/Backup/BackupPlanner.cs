@@ -22,6 +22,8 @@ public sealed class BackupOptions
     public bool IncludeCaches { get; set; }
     public bool IncludeEnvironment { get; set; } = true;
     public List<string> Exclusions { get; set; } = [];
+    /// <summary>Variables the user left out, as "User:NAME" or "Machine:NAME". "Path" leaves out the PATH entries.</summary>
+    public List<string> ExcludedVariables { get; set; } = [];
     /// <summary>Older versions beyond this number are removed after a successful backup. Zero keeps all.</summary>
     public int KeepVersions { get; set; } = 5;
     /// <summary>ReInstallX.exe to place on the drive, so the backup can be opened on a fresh PC.</summary>

@@ -1,43 +1,47 @@
+using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using ReInstallX.App.Services;
+using ReInstallX.App.ViewModels;
 
 namespace ReInstallX.App;
 
 public partial class MainWindow : Window
 {
-    private static readonly (string Name, string Icon, string Pending)[] Pages =
-    [
-        ("Dashboard", "\uE80F", "2"), ("Scan PC", "\uE721", "2"), ("Applications", "\uE71D", "5"),
-        ("Development Environments", "\uE943", "3"), ("Backup", "\uE74E", "6"), ("Restore", "\uE777", "8"),
-        ("Backup History", "\uE81C", "6"), ("Settings", "\uE713", "5")
-    ];
+    private const int DeviceChange = 0x0219, DeviceArrival = 0x8000, DeviceRemoved = 0x8004;
+    private readonly DispatcherTimer _driveTimer;
+    public MainVm Vm { get; }
 
-    public MainWindow()
+    public MainWindow(AppServices services)
     {
         InitializeComponent();
-        foreach (var p in Pages)
+        DataContext = Vm = new MainVm(services);
+        // A new drive needs a moment before its files are readable; several messages arrive per device.
+        _driveTimer = new(TimeSpan.FromMilliseconds(1200), DispatcherPriority.Background, async (_, _) => { _driveTimer!.Stop(); await Vm.DrivesChangedAsync(); }, Dispatcher) { IsEnabled = false };
+        Vm.PropertyChanged += (_, e) =>
         {
-            var b = new RadioButton { Content = p.Name, Tag = p.Icon, GroupName = "nav", Style = (Style)FindResource("NavItem") };
-            b.Checked += (_, _) => Show(p.Name, p.Pending);
-            Nav.Children.Add(b);
-        }
-        Navigate("Dashboard");
+            if (e.PropertyName != nameof(MainVm.Page) || !SystemParameters.ClientAreaAnimation) return;
+            var time = new Duration(TimeSpan.FromMilliseconds(180));
+            Host.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, time));
+            Slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        };
+        SourceInitialized += (_, _) => HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(OnMessage);
     }
 
-    public IEnumerable<string> PageNames => Pages.Select(p => p.Name);
-
-    public void Navigate(string name) =>
-        Nav.Children.OfType<RadioButton>().First(b => (string)b.Content == name).IsChecked = true;
-
-    private void Show(string name, string stage)
+    private nint OnMessage(nint hwnd, int msg, nint w, nint l, ref bool handled)
     {
-        var panel = new StackPanel { Margin = new Thickness(36, 30, 36, 30) };
-        panel.Children.Add(new TextBlock { Text = name, Style = (Style)FindResource("H1"), Margin = new Thickness(0, 0, 0, 16) });
-        panel.Children.Add(new Border
-        {
-            Style = (Style)FindResource("Card"),
-            Child = new TextBlock { Text = $"Not implemented yet (development stage {stage}).", Style = (Style)FindResource("Body") }
-        });
-        Host.Content = panel;
+        if (msg == DeviceChange && (int)w is DeviceArrival or DeviceRemoved) { _driveTimer.Stop(); _driveTimer.Start(); }
+        return 0;
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        var busy = Vm.RestorePage.Working || Vm.Nav.Any(n => n.Page is BackupVm { Running: true });
+        if (busy && !Dialogs.Ask("Work is still in progress", "If you close ReInstallX now, it stops after the current step. Finished parts are kept and it continues next time.", "Close anyway", "Keep working")) e.Cancel = true;
+        else Vm.Selection.Save();
+        base.OnClosing(e);
     }
 }

@@ -41,7 +41,7 @@ public sealed class ScanningTests : IDisposable
     public void Winget_table_is_parsed_by_position_in_any_language_and_repairs_cut_ids()
     {
         // German headers, a progress spinner before the table, a wide-character name, and a truncated id.
-        var text = "   - \r   \\ \r" +
+        var text = "   - \r   \\ \r" + new string(' ', 120) + "\n   - \n" +
             "Name                 ID                       Version    Verfügbar Quelle\n" +
             "---------------------------------------------------------------------------\n" +
             "7-Zip 24.09 (x64)    7zip.7zip                24.09      25.00     winget\n" +

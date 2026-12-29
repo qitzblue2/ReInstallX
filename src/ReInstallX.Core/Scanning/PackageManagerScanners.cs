@@ -60,7 +60,7 @@ public sealed partial class WingetScanner : IScanner
     public static IEnumerable<WingetRow> ParseTable(string output, IReadOnlyList<PackageRef> known)
     {
         var lines = output.Split('\n').Select(l => l.TrimEnd('\r')).Select(l => l[(l.LastIndexOf('\r') + 1)..]).ToList();
-        var rule = lines.FindIndex(l => l.Length > 20 && l.Trim().All(c => c == '-'));
+        var rule = lines.FindIndex(l => l.Trim() is { Length: > 20 } t && t.All(c => c == '-'));
         if (rule < 1) yield break;
         var starts = Column().Matches(lines[rule - 1]).Select(m => lines[rule - 1][..m.Index].Sum(Cells)).ToArray();
         if (starts.Length < 4) yield break;

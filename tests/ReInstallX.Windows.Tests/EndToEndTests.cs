@@ -61,7 +61,7 @@ public sealed class EndToEndTests(ITestOutputHelper log)
             Assert.True((await W("uninstall", "--id", "Notepad++.Notepad++", "--exact", "--silent", "--disable-interactivity")).Ok);
             for (var i = 0; i < 30 && File.Exists(@"C:\Program Files\Notepad++\notepad++.exe"); i++) await Task.Delay(1000);
             Assert.False(File.Exists(@"C:\Program Files\Notepad++\notepad++.exe"));
-            Directory.Delete(Path.GetDirectoryName(settings)!, true);
+            if (Directory.Exists(Path.GetDirectoryName(settings))) Directory.Delete(Path.GetDirectoryName(settings)!, true); // some uninstallers remove it
             Directory.Delete(project, true);
             using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey("Environment", true)!)
             {

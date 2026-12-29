@@ -39,7 +39,7 @@ public static class FileWalker
                 if (e is DirectoryInfo d)
                 {
                     if (include.Count > 0 && !include.Any(p => Glob.CouldMatchBelow(r, p))) continue;
-                    if (d.LinkTarget is not null) { skipped?.Invoke(new(d.FullName, "Folder link (junction or symbolic link) not followed")); continue; }
+                    if (IsLink(d)) { skipped?.Invoke(new(d.FullName, "Folder link (junction or symbolic link) not followed")); continue; }
                     stack.Push((d, r));
                 }
                 else if (e is FileInfo f && (include.Count == 0 || Glob.Any(r, include)) && Check(f, skipped))
@@ -48,6 +48,9 @@ public static class FileWalker
         }
     }
 
+    /// <summary>Reading a link target opens the file, so ask only when Windows marks the entry as special.</summary>
+    private static bool IsLink(FileSystemInfo e) => (e.Attributes & FileAttributes.ReparsePoint) != 0 && e.LinkTarget is not null;
+
     private static bool Check(FileInfo f, Action<SkippedFile>? skipped)
     {
         if ((f.Attributes & (RecallOnOpen | RecallOnData | FileAttributes.Offline)) != 0)
@@ -55,7 +58,7 @@ public static class FileWalker
             skipped?.Invoke(new(f.FullName, "Online-only cloud file; it stays in your cloud storage"));
             return false;
         }
-        if (f.LinkTarget is not null) { skipped?.Invoke(new(f.FullName, "Symbolic link not followed")); return false; }
+        if (IsLink(f)) { skipped?.Invoke(new(f.FullName, "Symbolic link not followed")); return false; }
         return true;
     }
 
