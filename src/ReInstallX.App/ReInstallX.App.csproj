@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ReInstallX</AssemblyName>
+    <RootNamespace>ReInstallX.App</RootNamespace>
+    <ApplicationIcon>Assets\ReInstallX.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PlatformTarget>x64</PlatformTarget>
+    <Description>ReInstallX</Description>
+  </PropertyGroup>
+  <!-- One self-contained file: the same exe is the desktop app and the launcher on the USB drive. -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <ProjectReference Include="..\ReInstallX.Core\ReInstallX.Core.csproj" />
+    <ProjectReference Include="..\ReInstallX.Windows\ReInstallX.Windows.csproj" />
+    <Resource Include="Assets\ReInstallX.ico" />
+  </ItemGroup>
+</Project>

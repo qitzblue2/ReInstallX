@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ReInstallX.App/ReInstallX.App.csproj" />
+    <Project Path="src/ReInstallX.Core/ReInstallX.Core.csproj" />
+    <Project Path="src/ReInstallX.Windows/ReInstallX.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReInstallX.Core.Tests/ReInstallX.Core.Tests.csproj" />
+    <Project Path="tests/ReInstallX.Windows.Tests/ReInstallX.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

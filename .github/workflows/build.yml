@@ -1,0 +1,29 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build -c Release
+      - name: Publish single-file exe
+        run: dotnet publish src/ReInstallX.App -c Release -p:PublishSingleFile=true -o publish
+      - name: Capture UI
+        shell: pwsh
+        run: |
+          $p = Start-Process publish/ReInstallX.exe -ArgumentList '--screenshots','shots' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'UI capture timed out' }
+          if ($p.ExitCode -ne 0) { throw "exit $($p.ExitCode)" }
+          Get-ChildItem shots
+      - uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: shots }
+      - uses: actions/upload-artifact@v4
+        with: { name: ReInstallX, path: publish/ReInstallX.exe }
