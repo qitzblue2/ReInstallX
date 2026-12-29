@@ -1,0 +1,17 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "vcredist-2012-x86",
+  "name": "Microsoft Visual C++ 2012 Runtime (x86)",
+  "category": "WindowsComponents",
+  "match": {
+    "names": [
+      "^Microsoft Visual C\\+\\+ 2012 .*x86"
+    ],
+    "wingetIds": [
+      "Microsoft.VCRedist.2012.x86"
+    ]
+  },
+  "winget": "Microsoft.VCRedist.2012.x86",
+  "phase": "Runtime",
+  "ignoreVersion": true
+}

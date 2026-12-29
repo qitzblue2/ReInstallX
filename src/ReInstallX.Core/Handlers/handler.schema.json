@@ -1,0 +1,193 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReInstallX application handler",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "match"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique, lower-case. A user handler with the id of a built-in one replaces it."
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "Applications",
+        "DevelopmentTools",
+        "ProgrammingLanguages",
+        "Games",
+        "Utilities",
+        "DriversAndHardware",
+        "WindowsComponents"
+      ]
+    },
+    "match": {
+      "type": "object",
+      "description": "An application matches when any rule matches.",
+      "properties": {
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Regular expressions on the display name."
+        },
+        "wingetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "appxNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Package names without the publisher hash."
+        }
+      }
+    },
+    "winget": {
+      "type": "string",
+      "description": "Package used to reinstall the application."
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "roots"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "Settings",
+              "UserData",
+              "Extensions",
+              "ProgramFiles",
+              "Cache",
+              "Credentials"
+            ]
+          },
+          "selectedByDefault": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          },
+          "roots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Starts with a known folder such as %APPDATA%."
+                },
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "exclude": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "registry": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^HKCU\\\\Software\\\\"
+      },
+      "description": "Per-user settings keys."
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Process names without .exe; the user is asked to close them."
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Handler ids restored first."
+    },
+    "packageLists": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "vscode-extension"
+        ]
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verify": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The installation is confirmed when one of these files exists."
+    },
+    "versionCommand": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Arguments that make the program print its version; used as a launch check."
+    },
+    "requiresSpecialHandling": {
+      "type": "boolean"
+    },
+    "ignoreVersion": {
+      "type": "boolean",
+      "description": "Always install the newest version without asking."
+    },
+    "phase": {
+      "enum": [
+        "Runtime",
+        "Application"
+      ]
+    },
+    "backupFolder": {
+      "type": "string"
+    },
+    "silentArgs": {
+      "type": "string",
+      "description": "Silent switches for a stored installer whose type cannot be detected."
+    }
+  }
+}

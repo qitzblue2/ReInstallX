@@ -1,0 +1,11 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "maven",
+  "name": "Apache Maven",
+  "category": "DevelopmentTools",
+  "match": {},
+  "dependencies": [
+    "java"
+  ],
+  "backupFolder": "Java"
+}

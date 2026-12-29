@@ -1,0 +1,17 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "vcredist-x64",
+  "name": "Microsoft Visual C++ 2015 or newer Runtime (x64)",
+  "category": "WindowsComponents",
+  "match": {
+    "names": [
+      "^Microsoft Visual C\\+\\+ (v14|14|20(15|17|19|22|26))\\b.*x64"
+    ],
+    "wingetIds": [
+      "Microsoft.VCRedist.2015+.x64"
+    ]
+  },
+  "winget": "Microsoft.VCRedist.2015+.x64",
+  "phase": "Runtime",
+  "ignoreVersion": true
+}

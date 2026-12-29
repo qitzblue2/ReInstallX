@@ -1,0 +1,30 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "nvm-windows",
+  "name": "NVM for Windows",
+  "category": "DevelopmentTools",
+  "match": {},
+  "winget": "CoreyButler.NVMforWindows",
+  "data": [
+    {
+      "id": "config",
+      "label": "NVM settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\nvm",
+          "include": [
+            "/settings.txt"
+          ]
+        },
+        {
+          "path": "%LOCALAPPDATA%\\nvm",
+          "include": [
+            "/settings.txt"
+          ]
+        }
+      ]
+    }
+  ],
+  "backupFolder": "NodeJS"
+}

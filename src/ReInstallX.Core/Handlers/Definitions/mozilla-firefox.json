@@ -1,0 +1,67 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "mozilla-firefox",
+  "name": "Mozilla Firefox",
+  "category": "Applications",
+  "match": {
+    "names": [
+      "^Mozilla Firefox"
+    ],
+    "wingetIds": [
+      "Mozilla.Firefox"
+    ]
+  },
+  "winget": "Mozilla.Firefox",
+  "processes": [
+    "firefox"
+  ],
+  "backupFolder": "Browser",
+  "data": [
+    {
+      "id": "profile",
+      "label": "Profiles: bookmarks, history, extensions and settings",
+      "kind": "UserData",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Mozilla\\Firefox",
+          "include": [
+            "/profiles.ini",
+            "/installs.ini",
+            "/Profiles/**"
+          ],
+          "exclude": [
+            "storage/default/https*",
+            "storage/temporary",
+            "datareporting",
+            "saved-telemetry-pings",
+            "bookmarkbackups/*.tmp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "passwords",
+      "label": "Saved passwords",
+      "kind": "Credentials",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Mozilla\\Firefox",
+          "include": [
+            "/Profiles/*/logins.json",
+            "/Profiles/*/logins-backup.json",
+            "/Profiles/*/key4.db",
+            "/Profiles/*/cert9.db"
+          ]
+        }
+      ],
+      "selectedByDefault": false,
+      "note": "Anyone who can read these two files can read your saved passwords, unless you set a Firefox primary password."
+    }
+  ],
+  "notes": [
+    "Close Firefox before backing up so its databases are complete."
+  ],
+  "verify": [
+    "%PROGRAMFILES%\\Mozilla Firefox\\firefox.exe"
+  ]
+}

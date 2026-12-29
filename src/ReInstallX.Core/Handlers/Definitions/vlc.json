@@ -1,0 +1,36 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "vlc",
+  "name": "VLC media player",
+  "category": "Applications",
+  "match": {
+    "names": [
+      "^VLC media player"
+    ],
+    "wingetIds": [
+      "VideoLAN.VLC"
+    ]
+  },
+  "winget": "VideoLAN.VLC",
+  "processes": [
+    "vlc"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\vlc",
+          "exclude": [
+            "/art/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "verify": [
+    "%PROGRAMFILES%\\VideoLAN\\VLC\\vlc.exe"
+  ]
+}

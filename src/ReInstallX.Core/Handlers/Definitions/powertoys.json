@@ -1,0 +1,33 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "powertoys",
+  "name": "PowerToys",
+  "category": "Utilities",
+  "match": {
+    "names": [
+      "^PowerToys"
+    ],
+    "wingetIds": [
+      "Microsoft.PowerToys"
+    ]
+  },
+  "winget": "Microsoft.PowerToys",
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%LOCALAPPDATA%\\Microsoft\\PowerToys",
+          "include": [
+            "*.json"
+          ],
+          "exclude": [
+            "Updates"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "powershell-user",
+  "name": "PowerShell modules and profile",
+  "category": "DevelopmentTools",
+  "match": {}
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "android-sdk",
+  "name": "Android SDK",
+  "category": "DevelopmentTools",
+  "match": {}
+}

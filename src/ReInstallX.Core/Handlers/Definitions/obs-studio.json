@@ -1,0 +1,69 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "obs-studio",
+  "name": "OBS Studio",
+  "category": "Applications",
+  "match": {
+    "names": [
+      "^OBS Studio$"
+    ],
+    "wingetIds": [
+      "OBSProject.OBSStudio"
+    ]
+  },
+  "winget": "OBSProject.OBSStudio",
+  "processes": [
+    "obs64"
+  ],
+  "data": [
+    {
+      "id": "scenes",
+      "label": "Scenes, profiles and settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\obs-studio",
+          "include": [
+            "/basic/**",
+            "/global.ini",
+            "/user.ini",
+            "/plugin_config/**"
+          ],
+          "exclude": [
+            "/plugin_config/obs-browser/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plugins",
+      "label": "User plugins",
+      "kind": "Extensions",
+      "roots": [
+        {
+          "path": "%APPDATA%\\obs-studio",
+          "include": [
+            "/plugins/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shared-plugins",
+      "label": "Shared plugins",
+      "kind": "Extensions",
+      "roots": [
+        {
+          "path": "%PROGRAMDATA%\\obs-studio\\plugins"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Stream keys (service.json) are only saved with credentials enabled.",
+    "Capture devices may have to be selected again on different hardware."
+  ],
+  "verify": [
+    "%PROGRAMFILES%\\obs-studio\\bin\\64bit\\obs64.exe"
+  ]
+}

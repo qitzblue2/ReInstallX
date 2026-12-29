@@ -1,0 +1,61 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "notepad-plus-plus",
+  "name": "Notepad++",
+  "category": "Utilities",
+  "match": {
+    "names": [
+      "^Notepad\\+\\+"
+    ],
+    "wingetIds": [
+      "Notepad++.Notepad++"
+    ]
+  },
+  "winget": "Notepad++.Notepad++",
+  "processes": [
+    "notepad++"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings, themes, shortcuts and languages",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Notepad++",
+          "exclude": [
+            "/backup/**",
+            "/plugins/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unsaved",
+      "label": "Unsaved tabs",
+      "kind": "UserData",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Notepad++\\backup"
+        }
+      ]
+    },
+    {
+      "id": "plugins",
+      "label": "Plugin settings",
+      "kind": "Extensions",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Notepad++\\plugins"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Plugins themselves are installed again from Notepad++ > Plugins Admin."
+  ],
+  "verify": [
+    "%PROGRAMFILES%\\Notepad++\\notepad++.exe",
+    "%PROGRAMFILES(X86)%\\Notepad++\\notepad++.exe"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "spotify",
+  "name": "Spotify",
+  "category": "Applications",
+  "match": {
+    "names": [
+      "^Spotify$"
+    ],
+    "wingetIds": [
+      "Spotify.Spotify"
+    ],
+    "appxNames": [
+      "SpotifyAB.SpotifyMusic"
+    ]
+  },
+  "winget": "Spotify.Spotify",
+  "processes": [
+    "Spotify"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Spotify",
+          "include": [
+            "/prefs"
+          ]
+        }
+      ],
+      "note": "The prefs file does not hold your password. You will have to sign in again."
+    }
+  ],
+  "notes": [
+    "Playlists are stored online. Downloaded songs have to be downloaded again.",
+    "Spotify's installer refuses to run as administrator. Start ReInstallX normally when you restore it."
+  ],
+  "verify": [
+    "%APPDATA%\\Spotify\\Spotify.exe"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "python",
+  "name": "Python",
+  "category": "ProgrammingLanguages",
+  "match": {
+    "names": [
+      "^Python Launcher$"
+    ]
+  },
+  "winget": "Python.Launcher",
+  "verify": [],
+  "versionCommand": [
+    "--version"
+  ],
+  "backupFolder": "Python"
+}

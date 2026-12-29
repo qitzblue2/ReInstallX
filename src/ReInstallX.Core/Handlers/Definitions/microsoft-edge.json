@@ -1,0 +1,73 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "microsoft-edge",
+  "name": "Microsoft Edge",
+  "category": "Applications",
+  "match": {
+    "names": [
+      "^Microsoft Edge$"
+    ],
+    "wingetIds": [
+      "Microsoft.Edge"
+    ]
+  },
+  "winget": "Microsoft.Edge",
+  "processes": [
+    "msedge"
+  ],
+  "backupFolder": "Browser",
+  "data": [
+    {
+      "id": "bookmarks",
+      "label": "Bookmarks",
+      "kind": "UserData",
+      "roots": [
+        {
+          "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data",
+          "include": [
+            "*/Bookmarks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preferences",
+      "label": "Preferences and shortcuts",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data",
+          "include": [
+            "*/Preferences",
+            "*/Shortcuts",
+            "*/Top Sites",
+            "*/Favicons",
+            "*/Custom Dictionary.txt"
+          ]
+        }
+      ],
+      "note": "Some protected settings (start page, default search, extensions) are bound to one PC by the browser and reset themselves."
+    },
+    {
+      "id": "history",
+      "label": "Browsing history",
+      "kind": "UserData",
+      "roots": [
+        {
+          "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data",
+          "include": [
+            "*/History"
+          ]
+        }
+      ],
+      "selectedByDefault": false
+    }
+  ],
+  "notes": [
+    "Saved passwords and cookies are encrypted by Windows for this installation only, so a copy would be useless on another one. Turn on the browser's own sync, or export passwords from the browser, before you reset Windows.",
+    "Extensions come back through browser sync."
+  ],
+  "verify": [
+    "%PROGRAMFILES(X86)%\\Microsoft\\Edge\\Application\\msedge.exe"
+  ]
+}

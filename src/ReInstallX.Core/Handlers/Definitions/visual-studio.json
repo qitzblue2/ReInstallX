@@ -1,0 +1,39 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "visual-studio",
+  "name": "Visual Studio",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^Visual Studio (Community|Professional|Enterprise|Build Tools) \\d{4}"
+    ]
+  },
+  "requiresSpecialHandling": true,
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings, snippets and templates",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%DOCUMENTS%\\Visual Studio 2026"
+        },
+        {
+          "path": "%DOCUMENTS%\\Visual Studio 2022"
+        },
+        {
+          "path": "%DOCUMENTS%\\Visual Studio 2019"
+        },
+        {
+          "path": "%LOCALAPPDATA%\\Microsoft\\VisualStudio",
+          "include": [
+            "/*/Settings/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The same workloads and components are installed again through the Visual Studio Installer. This is a large download. Licences have to be signed in again."
+  ]
+}

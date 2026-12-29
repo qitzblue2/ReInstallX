@@ -1,0 +1,52 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "docker-desktop",
+  "name": "Docker Desktop",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^Docker Desktop$"
+    ],
+    "wingetIds": [
+      "Docker.DockerDesktop"
+    ]
+  },
+  "winget": "Docker.DockerDesktop",
+  "processes": [
+    "Docker Desktop"
+  ],
+  "requiresSpecialHandling": true,
+  "dependencies": [
+    "windows-features"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Docker",
+          "include": [
+            "/settings.json",
+            "/settings-store.json"
+          ]
+        },
+        {
+          "path": "%USERPROFILE%\\.docker",
+          "include": [
+            "/config.json",
+            "/daemon.json",
+            "/contexts/meta/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Images, containers and volumes are not included. Use 'docker save' or push images to a registry, and export volumes you need, before resetting Windows."
+  ],
+  "verify": [
+    "%PROGRAMFILES%\\Docker\\Docker\\Docker Desktop.exe"
+  ]
+}

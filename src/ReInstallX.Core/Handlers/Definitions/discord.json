@@ -1,0 +1,41 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "discord",
+  "name": "Discord",
+  "category": "Applications",
+  "match": {
+    "names": [
+      "^Discord$"
+    ],
+    "wingetIds": [
+      "Discord.Discord"
+    ]
+  },
+  "winget": "Discord.Discord",
+  "processes": [
+    "Discord"
+  ],
+  "backupFolder": "Discord",
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\discord",
+          "include": [
+            "/settings.json",
+            "/quotes.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Your messages and servers are stored online. Sign in again after restoring; the login token is not saved."
+  ],
+  "verify": [
+    "%LOCALAPPDATA%\\Discord\\Update.exe"
+  ]
+}

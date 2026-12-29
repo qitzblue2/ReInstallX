@@ -1,0 +1,11 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "nodejs",
+  "name": "Node.js",
+  "category": "ProgrammingLanguages",
+  "match": {},
+  "versionCommand": [
+    "--version"
+  ],
+  "backupFolder": "NodeJS"
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "unity-hub",
+  "name": "Unity Hub",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^Unity Hub"
+    ],
+    "wingetIds": [
+      "Unity.UnityHub"
+    ]
+  },
+  "winget": "Unity.UnityHub",
+  "processes": [
+    "Unity Hub"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "Project list and settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\UnityHub",
+          "include": [
+            "*.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asset-store",
+      "label": "Downloaded Asset Store packages",
+      "kind": "Cache",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Unity\\Asset Store-5.x"
+        }
+      ],
+      "selectedByDefault": false
+    }
+  ],
+  "verify": [
+    "%PROGRAMFILES%\\Unity Hub\\Unity Hub.exe"
+  ]
+}

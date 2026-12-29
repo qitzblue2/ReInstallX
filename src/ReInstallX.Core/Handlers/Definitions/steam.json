@@ -1,0 +1,53 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "steam",
+  "name": "Steam",
+  "category": "Games",
+  "match": {
+    "names": [
+      "^Steam$"
+    ],
+    "wingetIds": [
+      "Valve.Steam"
+    ]
+  },
+  "winget": "Valve.Steam",
+  "processes": [
+    "steam"
+  ],
+  "data": [
+    {
+      "id": "userdata",
+      "label": "Per-user settings, screenshots and local saves",
+      "kind": "UserData",
+      "roots": [
+        {
+          "path": "%PROGRAMFILES(X86)%\\Steam\\userdata",
+          "exclude": [
+            "*/config/htmlcache"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "label": "Library configuration",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%PROGRAMFILES(X86)%\\Steam\\steamapps",
+          "include": [
+            "/libraryfolders.vdf"
+          ]
+        }
+      ],
+      "selectedByDefault": false
+    }
+  ],
+  "notes": [
+    "Games on another drive are found again when you add that folder in Steam > Settings > Storage. Sign in is required."
+  ],
+  "verify": [
+    "%PROGRAMFILES(X86)%\\Steam\\steam.exe"
+  ]
+}

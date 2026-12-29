@@ -1,0 +1,68 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "vscode",
+  "name": "Visual Studio Code",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^Microsoft Visual Studio Code( \\(User\\))?$"
+    ],
+    "wingetIds": [
+      "Microsoft.VisualStudioCode"
+    ]
+  },
+  "winget": "Microsoft.VisualStudioCode",
+  "processes": [
+    "Code"
+  ],
+  "backupFolder": "VSCode",
+  "packageLists": [
+    "vscode-extension"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings, keybindings and snippets",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Code\\User",
+          "include": [
+            "/settings.json",
+            "/keybindings.json",
+            "/tasks.json",
+            "/mcp.json",
+            "/snippets/**",
+            "/profiles/**",
+            "/prompts/**"
+          ],
+          "exclude": [
+            "/profiles/*/globalStorage/**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workspaces",
+      "label": "Unsaved files and local history",
+      "kind": "UserData",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Code",
+          "include": [
+            "/Backups/**",
+            "/User/History/**"
+          ]
+        }
+      ],
+      "selectedByDefault": false
+    }
+  ],
+  "notes": [
+    "Extensions are reinstalled from the Visual Studio Marketplace. Accounts have to be signed in again."
+  ],
+  "verify": [
+    "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe",
+    "%PROGRAMFILES%\\Microsoft VS Code\\Code.exe"
+  ]
+}

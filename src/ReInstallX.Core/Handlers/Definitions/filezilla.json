@@ -1,0 +1,49 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "filezilla",
+  "name": "FileZilla",
+  "category": "Applications",
+  "match": {
+    "names": [
+      "^FileZilla"
+    ]
+  },
+  "processes": [
+    "filezilla"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\FileZilla",
+          "exclude": [
+            "/sitemanager.xml",
+            "/recentservers.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sites",
+      "label": "Saved sites",
+      "kind": "Credentials",
+      "roots": [
+        {
+          "path": "%APPDATA%\\FileZilla",
+          "include": [
+            "/sitemanager.xml",
+            "/recentservers.xml"
+          ]
+        }
+      ],
+      "selectedByDefault": false,
+      "note": "FileZilla stores site passwords in these files with no real protection."
+    }
+  ],
+  "notes": [
+    "FileZilla does not allow package managers to distribute it. Download it from filezilla-project.org."
+  ]
+}

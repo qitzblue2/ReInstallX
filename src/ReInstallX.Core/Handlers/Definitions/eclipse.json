@@ -1,0 +1,33 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "eclipse",
+  "name": "Eclipse IDE",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^Eclipse IDE",
+      "^Eclipse$"
+    ],
+    "wingetIds": [
+      "EclipseFoundation.EclipseIDEforJavaDevelopers"
+    ]
+  },
+  "processes": [
+    "eclipse"
+  ],
+  "dependencies": [
+    "java"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "User settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%USERPROFILE%\\.eclipse"
+        }
+      ]
+    }
+  ]
+}

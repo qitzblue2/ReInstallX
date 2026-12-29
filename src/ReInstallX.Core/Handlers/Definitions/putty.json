@@ -1,0 +1,21 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "putty",
+  "name": "PuTTY",
+  "category": "Utilities",
+  "match": {
+    "names": [
+      "^PuTTY"
+    ],
+    "wingetIds": [
+      "PuTTY.PuTTY"
+    ]
+  },
+  "winget": "PuTTY.PuTTY",
+  "registry": [
+    "HKCU\\Software\\SimonTatham\\PuTTY"
+  ],
+  "verify": [
+    "%PROGRAMFILES%\\PuTTY\\putty.exe"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "gradle",
+  "name": "Gradle",
+  "category": "DevelopmentTools",
+  "match": {},
+  "dependencies": [
+    "java"
+  ],
+  "backupFolder": "Java"
+}

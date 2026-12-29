@@ -1,0 +1,17 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "vcredist-2010-x64",
+  "name": "Microsoft Visual C++ 2010 Runtime (x64)",
+  "category": "WindowsComponents",
+  "match": {
+    "names": [
+      "^Microsoft Visual C\\+\\+ 2010 .*x64"
+    ],
+    "wingetIds": [
+      "Microsoft.VCRedist.2010.x64"
+    ]
+  },
+  "winget": "Microsoft.VCRedist.2010.x64",
+  "phase": "Runtime",
+  "ignoreVersion": true
+}

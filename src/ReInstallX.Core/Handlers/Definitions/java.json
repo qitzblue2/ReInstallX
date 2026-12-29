@@ -1,0 +1,11 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "java",
+  "name": "Java",
+  "category": "ProgrammingLanguages",
+  "match": {},
+  "verify": [],
+  "versionCommand": [
+    "-version"
+  ]
+}

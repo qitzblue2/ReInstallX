@@ -1,0 +1,46 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "intellij-idea",
+  "name": "IntelliJ IDEA",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^IntelliJ IDEA"
+    ],
+    "wingetIds": [
+      "JetBrains.IntelliJIDEA",
+      "JetBrains.IntelliJIDEA.Community",
+      "JetBrains.IntelliJIDEA.Ultimate"
+    ]
+  },
+  "winget": "JetBrains.IntelliJIDEA",
+  "processes": [
+    "idea64"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings, keymaps and plugins",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\JetBrains",
+          "include": [
+            "/IntelliJIdea*/**",
+            "/IdeaIC*/**"
+          ],
+          "exclude": [
+            "*/ssl",
+            "c.kdbx",
+            "c.pwd",
+            "*.key",
+            "idea64.exe.vmoptions.bak"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Licences are tied to your JetBrains account and have to be activated again."
+  ]
+}

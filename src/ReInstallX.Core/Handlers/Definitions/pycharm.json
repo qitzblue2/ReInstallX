@@ -1,0 +1,46 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "pycharm",
+  "name": "PyCharm",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^(JetBrains )?PyCharm"
+    ],
+    "wingetIds": [
+      "JetBrains.PyCharm",
+      "JetBrains.PyCharm.Community",
+      "JetBrains.PyCharm.Professional"
+    ]
+  },
+  "winget": "JetBrains.PyCharm",
+  "processes": [
+    "pycharm64"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings, keymaps and plugins",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\JetBrains",
+          "include": [
+            "/PyCharm*/**",
+            "/PyCharmCE*/**"
+          ],
+          "exclude": [
+            "*/ssl",
+            "c.kdbx",
+            "c.pwd",
+            "*.key",
+            "idea64.exe.vmoptions.bak"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Licences are tied to your JetBrains account and have to be activated again."
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "git",
+  "name": "Git",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^Git$"
+    ],
+    "wingetIds": [
+      "Git.Git"
+    ]
+  },
+  "winget": "Git.Git",
+  "data": [
+    {
+      "id": "config",
+      "label": "Git and Git Bash configuration",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%USERPROFILE%",
+          "include": [
+            "/.gitconfig",
+            "/.gitignore_global",
+            "/.gitattributes_global",
+            "/.bashrc",
+            "/.bash_profile",
+            "/.bash_aliases",
+            "/.minttyrc",
+            "/.inputrc"
+          ],
+          "exclude": [
+            "*/*"
+          ]
+        },
+        {
+          "path": "%USERPROFILE%\\.config\\git",
+          "include": [
+            "/config",
+            "/ignore",
+            "/attributes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssh-config",
+      "label": "SSH configuration and known hosts",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%USERPROFILE%\\.ssh",
+          "include": [
+            "/config",
+            "/known_hosts",
+            "*.pub"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssh-keys",
+      "label": "SSH private keys",
+      "kind": "Credentials",
+      "roots": [
+        {
+          "path": "%USERPROFILE%\\.ssh",
+          "exclude": [
+            "/config",
+            "/known_hosts*",
+            "*.pub",
+            "/authorized_keys"
+          ]
+        }
+      ],
+      "selectedByDefault": false,
+      "note": "Private keys give access to your servers and repositories."
+    }
+  ],
+  "notes": [
+    "Passwords in Windows Credential Manager are not exported. Git asks you to sign in again."
+  ],
+  "verify": [
+    "%PROGRAMFILES%\\Git\\cmd\\git.exe",
+    "%LOCALAPPDATA%\\Programs\\Git\\cmd\\git.exe"
+  ]
+}

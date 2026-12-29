@@ -1,0 +1,34 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "windows-terminal",
+  "name": "Windows Terminal",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^(Windows )?Terminal$"
+    ],
+    "wingetIds": [
+      "Microsoft.WindowsTerminal"
+    ],
+    "appxNames": [
+      "Microsoft.WindowsTerminal"
+    ]
+  },
+  "winget": "Microsoft.WindowsTerminal",
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%LOCALAPPDATA%\\Packages\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\LocalState",
+          "include": [
+            "/settings.json",
+            "/state.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

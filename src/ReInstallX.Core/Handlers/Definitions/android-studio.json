@@ -1,0 +1,42 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "android-studio",
+  "name": "Android Studio",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^Android Studio"
+    ],
+    "wingetIds": [
+      "Google.AndroidStudio"
+    ]
+  },
+  "winget": "Google.AndroidStudio",
+  "processes": [
+    "studio64"
+  ],
+  "dependencies": [
+    "java"
+  ],
+  "data": [
+    {
+      "id": "settings",
+      "label": "Settings, keymaps and plugins",
+      "kind": "Settings",
+      "roots": [
+        {
+          "path": "%APPDATA%\\Google",
+          "include": [
+            "/AndroidStudio*/**"
+          ],
+          "exclude": [
+            "*/ssl"
+          ]
+        }
+      ]
+    }
+  ],
+  "verify": [
+    "%PROGRAMFILES%\\Android\\Android Studio\\bin\\studio64.exe"
+  ]
+}

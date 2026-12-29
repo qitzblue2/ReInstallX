@@ -1,0 +1,13 @@
+{
+  "$schema": "../handler.schema.json",
+  "id": "wsl",
+  "name": "Windows Subsystem for Linux",
+  "category": "DevelopmentTools",
+  "match": {
+    "names": [
+      "^Windows Subsystem for Linux( Update)?$"
+    ]
+  },
+  "winget": "Microsoft.WSL",
+  "requiresSpecialHandling": true
+}
