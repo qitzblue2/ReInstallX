@@ -201,15 +201,17 @@ public sealed partial class RestoreVm : PageVm, IRestoreInteraction
     [RelayCommand] private void SelectNone() { foreach (var i in Items) i.Selected = false; }
     [RelayCommand] private void SelectDevelopment() { foreach (var i in Items) i.Selected = i.Item.App.IsDevelopment; }
 
-    [RelayCommand] private void Reinstall()
+    [RelayCommand] private async Task Reinstall()
     {
-        // The backup is checked before anything is changed on this PC.
-        _ = StartAsync();
+        try { await StartAsync(); }
+        catch (Exception e) { Message = "The restoration could not start: " + e.Message; }
     }
 
+    /// <summary>The backup is checked before anything is changed on this PC.</summary>
     private async Task StartAsync()
     {
-        if (Working || _manifest is null) return;
+        if (Working || Busy || _manifest is null) return;
+        Message = null;
         var chosen = Items.Where(i => i.Selected).ToList();
         if (chosen.Count == 0 && !Environment) { Message = "Nothing is selected."; Stage = RestoreStage.Choose; return; }
         if (Checks.All(c => c.Name != "Backup integrity")) await VerifyAsync();
@@ -245,7 +247,7 @@ public sealed partial class RestoreVm : PageVm, IRestoreInteraction
             Working = false; Output = ""; _cts.Dispose(); _cts = null;
             foreach (var s in Steps) s.Update();
             Count();
-            try { ReportPath = _engine!.WriteReport(); } catch (IOException) { }
+            try { ReportPath = _engine!.WriteReport(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Headline += " The report could not be written: " + e.Message; }
         }
     }
 

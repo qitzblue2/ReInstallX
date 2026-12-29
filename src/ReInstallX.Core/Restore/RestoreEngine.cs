@@ -155,9 +155,9 @@ public sealed class RestoreEngine
     {
         await _installed.RefreshAsync(ct);
         var moved = false;
-        foreach (var step in _state.Steps.ToList())
+        // Looked up again each time, so a step that is retried while others still run gets its turn as well.
+        while (_state.Steps.FirstOrDefault(s => s.State == StepState.Waiting) is { } step)
         {
-            if (step.State != StepState.Waiting) continue;
             ct.ThrowIfCancellationRequested();
             if (step.Phase >= RestorePhase.Environment && !moved) { FindMovedRuntimes(); moved = true; }
             _current = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -184,8 +184,12 @@ public sealed class RestoreEngine
 
     private void Set(RestoreStep s, StepState state, string message)
     {
-        s.State = state; s.Message = message;
-        try { BackupStore.WriteAtomic(StateFile(_o, _m), JsonSerializer.SerializeToUtf8Bytes(_state, Text.Json)); } catch (IOException e) { Output?.Invoke("Progress could not be saved: " + e.Message); }
+        try
+        {
+            // Retry and Skip come from the window while the restoration runs in the background.
+            lock (_state) { s.State = state; s.Message = message; BackupStore.WriteAtomic(StateFile(_o, _m), JsonSerializer.SerializeToUtf8Bytes(_state, Text.Json)); }
+        }
+        catch (IOException e) { Output?.Invoke("Progress could not be saved: " + e.Message); }
         StepChanged?.Invoke(s);
     }
 
@@ -198,7 +202,11 @@ public sealed class RestoreEngine
     }
 
     public static bool HasUnfinished(RestoreOptions o, BackupManifest m) => LoadState(StateFile(o, m)) is { } s && s.Steps.Any(x => x.Finished) && s.Steps.Any(x => !x.Finished);
-    public static void Forget(RestoreOptions o, BackupManifest m) => File.Delete(StateFile(o, m));
+    public static void Forget(RestoreOptions o, BackupManifest m)
+    {
+        // On a freshly reset PC the folder does not exist yet, and File.Delete throws for that.
+        if (File.Exists(StateFile(o, m))) File.Delete(StateFile(o, m));
+    }
 
     private async Task<StepResult> Execute(RestoreStep step, CancellationToken ct)
     {

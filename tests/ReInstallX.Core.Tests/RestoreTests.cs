@@ -57,6 +57,35 @@ public sealed class RestoreTests : IDisposable
         return new(_new.Platform, _handlers, _store!, m, sel, o, _ask);
     }
 
+    [Fact]
+    public async Task Starting_over_works_on_a_pc_that_never_restored_anything()
+    {
+        var m = await Backup(BackupTests.Sample(_old));
+        var o = new RestoreOptions { StateFolder = Path.Combine(_new.Root, "never", "created") };
+        RestoreEngine.Forget(o, m);
+        Assert.False(RestoreEngine.HasUnfinished(o, m));
+    }
+
+    [Fact]
+    public async Task A_step_retried_while_others_still_run_gets_its_turn()
+    {
+        var m = await Backup(BackupTests.Sample(_old));
+        var works = _new.Processes.Handler;
+        var broken = true;
+        _new.Processes.Handler = (f, a) => broken && a[0] == "install" ? new(1, "", "no network") : works(f, a);
+        var e = Engine(m);
+        e.StepChanged += s =>
+        {
+            if (!broken || s.State != StepState.Done) return;
+            broken = false;
+            e.Retry(e.Steps[0]);
+        };
+        await e.RunAsync();
+        Assert.False(broken);
+        Assert.DoesNotContain(e.Steps, s => s.State is StepState.Waiting or StepState.Running);
+        Assert.Equal(StepState.Done, e.Steps[0].State);
+    }
+
     [Theory]
     [InlineData(null)] [InlineData("pw")]
     public async Task Application_settings_and_environment_arrive_under_the_new_user_name(string? password)

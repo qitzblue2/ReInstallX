@@ -61,7 +61,8 @@ internal static class Screenshots
         restore.ChooseCommand.Execute(null);
         await Save(window, directory, "Walk 7 choose");
         restore.ReinstallCommand.Execute(null);
-        await Until(() => restore.IsProgress && !restore.Working && restore.ReportPath is not null, 300);
+        await Until(() => restore.Message is not null || restore.IsProgress && !restore.Working && restore.ReportPath is not null, 300);
+        if (restore.Message is { } problem) throw new InvalidOperationException(problem);
         await Save(window, directory, "Walk 8 restored");
         File.Copy(restore.ReportPath!, Path.Combine(directory, "report.html"), true);
         if (restore.Steps.Count == 0 || restore.Steps.Any(s => s.Step.State is StepState.Failed)) throw new InvalidOperationException("Restoration failed: " + string.Join("; ", restore.Steps.Select(s => s.Title + " " + s.Message)));
