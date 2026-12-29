@@ -107,7 +107,7 @@ public sealed class TestPc : IDisposable
         {
             ["USERPROFILE"] = home, ["APPDATA"] = P("Users", user, "AppData", "Roaming"), ["LOCALAPPDATA"] = P("Users", user, "AppData", "Local"), ["PROGRAMDATA"] = P("ProgramData"),
             ["PROGRAMFILES"] = P("Program Files"), ["PROGRAMFILES(X86)"] = P("Program Files (x86)"), ["WINDIR"] = P("Windows"), ["DOCUMENTS"] = P("Users", user, "Documents"), ["DOWNLOADS"] = P("Users", user, "Downloads")
-        });
+        }) { SystemDrive = Root };
         Elevated = new(this);
         Platform = new() { Registry = Registry, Processes = Processes, Environment = Env, System = System, Signatures = Signatures, Drives = Drives, Elevated = Elevated, Paths = Paths };
     }

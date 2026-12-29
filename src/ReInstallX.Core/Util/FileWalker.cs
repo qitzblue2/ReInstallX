@@ -71,7 +71,7 @@ public static class Exclusions
 {
     /// <summary>Always excluded, whatever the user selected.</summary>
     public static readonly string[] System =
-        ["pagefile.sys", "hiberfil.sys", "swapfile.sys", "Thumbs.db", "ehthumbs.db", "$RECYCLE.BIN", "System Volume Information", "NTUSER.DAT*", "UsrClass.dat*"];
+        ["pagefile.sys", "hiberfil.sys", "swapfile.sys", "Thumbs.db", "ehthumbs.db", "desktop.ini", "$RECYCLE.BIN", "System Volume Information", "NTUSER.DAT*", "UsrClass.dat*"];
 
     /// <summary>Caches, temporary files and logs. Applied to application data, not to personal folders.</summary>
     public static readonly string[] ApplicationJunk =

@@ -21,6 +21,7 @@ public sealed partial class JavaScanner : IScanner
 
         var javaHome = ctx.Env("JAVA_HOME");
         Add(javaHome);
+        foreach (var v in ctx.Environment.Where(e => e.Name.StartsWith("JAVA_HOME", StringComparison.OrdinalIgnoreCase) || e.Name.StartsWith("JDK", StringComparison.OrdinalIgnoreCase)).ToList()) Add(ctx.Env(v.Name));
         var onPath = ctx.OnPath("java.exe");
         if (onPath is not null && Path.GetDirectoryName(Path.GetDirectoryName(onPath)) is { } ph) Add(ph);
 

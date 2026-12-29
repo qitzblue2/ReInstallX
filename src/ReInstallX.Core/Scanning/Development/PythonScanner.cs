@@ -9,6 +9,8 @@ namespace ReInstallX.Core.Scanning.Development;
 public sealed partial class PythonScanner : IScanner
 {
     public string Name => "Python";
+    /// <summary>Skips projects, environments and configuration.</summary>
+    public bool RuntimesOnly { get; init; }
 
     public async Task ScanAsync(ScanContext ctx, CancellationToken ct)
     {
@@ -31,6 +33,9 @@ public sealed partial class PythonScanner : IScanner
             foreach (var b in new[] { ctx.Paths.UserProfile, ctx.Paths.ProgramData, ctx.Paths.LocalAppData, ctx.Paths.SystemDrive }) Add(Path.Combine(b, n));
         foreach (var f in ctx.PathFolders.Where(f => !f.Contains("WindowsApps", StringComparison.OrdinalIgnoreCase))) Add(f);
 
+        // Conda installers register no PEP 514 entry when they are installed for all users in a custom folder.
+        foreach (var i in ctx.Items.Where(i => CondaName().IsMatch(i.Name)).ToList()) Add(i.InstallLocation);
+
         var defaultExe = ctx.OnPath("python.exe");
         var condaHomes = new List<string>();
         foreach (var (dir, company, tag) in homes.Values)
@@ -46,6 +51,7 @@ public sealed partial class PythonScanner : IScanner
             if (packages.Count > 0) item.PackageLists.Add(new() { Kind = "pip", Label = $"Python {item.Runtime.Major} packages", Runtime = item.Runtime.Major, Items = packages });
         }
 
+        if (RuntimesOnly) return;
         var shared = ctx.Items.Where(i => i.Runtime?.Family == "python").OrderByDescending(i => i.Runtime!.IsDefault).ThenByDescending(i => i.Runtime!.Version, Comparer<string>.Create(Text.CompareVersions)).FirstOrDefault();
         var venvs = FindVirtualEnvironments(ctx, ct).ToList();
         if (shared is null && venvs.Count == 0) return;
@@ -102,15 +108,14 @@ public sealed partial class PythonScanner : IScanner
             "Anaconda" => new("winget", "Anaconda.Anaconda3", null, "winget"),
             "Miniconda" => new("winget", "Anaconda.Miniconda3", null, "winget"),
             "Miniforge" => new("winget", "CondaForge.Miniforge3", null, "winget"),
-            "PyPy" => new("winget", $"PyPy.PyPy.{major}", null, "winget"),
             _ => null
         };
         if (package is not null) item.Packages.Add(package);
         if (vendor == "Python.org") item.AbsorbNames.Add($@"^Python {Regex.Escape(version)}\b.*bit\)$");
-        if (embedded)
+        if (embedded || pypy)
         {
-            item.Method = InstallMethod.Portable;
-            item.Data.Add(new() { Id = "program-folder", Label = "Embedded Python folder", Kind = DataKind.ProgramFiles, Roots = [new() { Path = paths.Tokenize(dir) }], Note = "The embeddable distribution is designed to be copied." });
+            item.Method = InstallMethod.Archive;
+            item.Data.Add(new() { Id = "program-folder", Label = $"{vendor} folder", Kind = DataKind.ProgramFiles, Roots = [new() { Path = paths.Tokenize(dir) }], Note = "This distribution is a self-contained folder." });
         }
         return item;
     }
@@ -217,6 +222,7 @@ public sealed partial class PythonScanner : IScanner
 
     private static string? MajorFrom(string? s) => s is null ? null : Tag().Match(s) is { Success: true } m ? $"{m.Groups[1].Value}.{m.Groups[2].Value}" : null;
 
+    [GeneratedRegex(@"^(Anaconda|Miniconda|Miniforge|Mambaforge)\d?", RegexOptions.IgnoreCase)] private static partial Regex CondaName();
     [GeneratedRegex(@"^(python|pypy)", RegexOptions.IgnoreCase)] private static partial Regex PyDir();
     [GeneratedRegex(@"([23])\.?(\d{1,2})")] private static partial Regex Tag();
     [GeneratedRegex(@"^(.+?)-([^-]+)\.dist-info$", RegexOptions.IgnoreCase)] private static partial Regex DistInfo();

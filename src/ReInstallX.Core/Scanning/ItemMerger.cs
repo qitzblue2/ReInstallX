@@ -44,6 +44,7 @@ public static class ItemMerger
     public static bool IsSame(AppItem a, AppItem b)
     {
         if (a.AbsorbNames.Any(p => Regex.IsMatch(b.Name, p, RegexOptions.IgnoreCase))) return true;
+        if (b.Details.TryGetValue("PackageFolder", out var folder) && a.InstallLocation is not null && KnownPaths.IsUnder(a.InstallLocation, folder)) return true;
         if (a.Runtime is not null || b.Runtime is not null)
             return a.Runtime?.Family == b.Runtime?.Family && KnownPaths.Same(a.InstallLocation, b.InstallLocation)
                 || (b.Runtime is null && b.InstallLocation is { Length: > 3 } && KnownPaths.Same(a.InstallLocation, b.InstallLocation));
@@ -62,6 +63,7 @@ public static class ItemMerger
         }
         if (KnownPaths.Same(a.InstallLocation, b.InstallLocation) && a.InstallLocation!.Length > 3)
             return na == nb || na.Contains(nb) || nb.Contains(na);
+        if (b.Method == InstallMethod.Chocolatey && nb.Length > 4 && na.StartsWith(nb) && a.Version is not null && b.Version is not null && SameVersion(a.Version, b.Version)) return true;
         if (na != nb) return false;
         if (b.Method == InstallMethod.Chocolatey) return true;
         // 32-bit and 64-bit builds, or side-by-side versions, are genuinely separate installations.

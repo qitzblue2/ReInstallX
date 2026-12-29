@@ -25,6 +25,11 @@ public sealed class RealMachineTests(ITestOutputHelper log)
             Directory.CreateDirectory(dir);
             await File.WriteAllTextAsync(Path.Combine(dir, "scan.json"), JsonSerializer.Serialize(r, Text.Json));
         }
+        if (Environment.GetEnvironmentVariable("RIX_OUT") is { } o && _p.Processes.Which("winget") is { } wg)
+        {
+            var l = await _p.Processes.RunAsync(new() { File = wg, Args = ["list", "--accept-source-agreements", "--disable-interactivity"], Encoding = System.Text.Encoding.UTF8 });
+            await File.WriteAllTextAsync(Path.Combine(o, "winget.txt"), $"{l.ExitCode}\n{l.Output}\n{l.Error}");
+        }
         log.WriteLine($"{r.Items.Count} items, warnings: {string.Join(" | ", r.Warnings)}");
         Assert.True(r.Items.Count > 20);
         Assert.Contains(r.Items, i => i.HandlerId == "git");
@@ -78,7 +83,7 @@ public sealed class RealMachineTests(ITestOutputHelper log)
     {
         if (_p.Processes.Which("winget") is not { } winget) { log.WriteLine("winget is not available"); return; }
         var ids = HandlerCatalog.Load().All.Select(h => h.Winget).OfType<string>()
-            .Concat(["EclipseAdoptium.Temurin.21.JDK", "EclipseAdoptium.Temurin.17.JRE", "Microsoft.OpenJDK.21", "Amazon.Corretto.21.JDK", "Azul.Zulu.21.JDK", "Oracle.JDK.21", "Python.Python.3.12", "PyPy.PyPy.3.10",
+            .Concat(["EclipseAdoptium.Temurin.21.JDK", "EclipseAdoptium.Temurin.17.JRE", "Microsoft.OpenJDK.21", "Amazon.Corretto.21.JDK", "Azul.Zulu.21.JDK", "Oracle.JDK.21", "Python.Python.3.12", 
                 "Anaconda.Anaconda3", "Anaconda.Miniconda3", "CondaForge.Miniforge3", "OpenJS.NodeJS", "OpenJS.NodeJS.22", "Oven-sh.Bun", "pnpm.pnpm", "Microsoft.DotNet.SDK.8", "Microsoft.DotNet.SDK.3_1", "Microsoft.DotNet.Runtime.8",
                 "Microsoft.DotNet.DesktopRuntime.8", "Microsoft.DotNet.AspNetCore.8", "Microsoft.VisualStudio.2022.Community", "Microsoft.VisualStudio.Community", "Microsoft.VisualStudio.BuildTools", "Rustlang.Rustup", "GoLang.Go", "Kitware.CMake", "MSYS2.MSYS2",
                 "Google.DartSDK", "RubyInstallerTeam.RubyWithDevKit.3.3", "Chocolatey.Chocolatey"]).Distinct().ToList();

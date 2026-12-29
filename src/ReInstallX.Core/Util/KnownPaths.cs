@@ -22,7 +22,8 @@ public sealed class KnownPaths
     public string ProgramFiles => _tokens["PROGRAMFILES"];
     public string ProgramFilesX86 => _tokens.GetValueOrDefault("PROGRAMFILES(X86)", ProgramFiles);
     public string Windows => _tokens["WINDIR"];
-    public string SystemDrive => Path.GetPathRoot(Windows)!;
+    private readonly string? _systemDrive;
+    public string SystemDrive { get => _systemDrive ?? Path.GetPathRoot(Windows)!; init => _systemDrive = value; }
 
     public string Tokenize(string path)
     {

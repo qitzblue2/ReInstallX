@@ -40,6 +40,7 @@ public sealed class PcScanner(Platform platform, HandlerCatalog handlers)
                 { i.CompatibilityReason = ""; Analyzer.Assess(i); }
             progress?.Report(new("Measuring sizes", total - 1, total, items.Count));
             if (options.MeasureSizes) Measure(items, ctx.Paths, ct);
+            items.RemoveAll(i => i.Category == ItemCategory.UserData && i.Data.Count == 0); // empty personal folders
             result.Items = items.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             result.PathEntries = EnvironmentScanner.PathEntries(ctx);
         }, ct);

@@ -31,7 +31,9 @@ public sealed partial class WingetScanner : IScanner
         }
         finally { File.Delete(export); }
 
-        foreach (var row in ParseTable(list?.Output ?? "", ids))
+        var rows = ParseTable(list?.Output ?? "", ids).ToList();
+        if (rows.Count == 0) ctx.Warnings.Add($"winget returned no packages (code {list?.ExitCode}). Applications without a built-in rule cannot be matched to a package.");
+        foreach (var row in rows)
             ctx.Items.Add(new AppItem
             {
                 Name = row.Name, Version = row.Version, Method = InstallMethod.Winget, Sources = ["winget"],
@@ -108,6 +110,8 @@ public sealed class ChocolateyScanner : IScanner
         var root = ctx.Env("ChocolateyInstall") ?? Path.Combine(ctx.Paths.ProgramData, "chocolatey");
         foreach (var dir in ScanContext.Dirs(Path.Combine(root, "lib")))
         {
+            // "x.install" is the working half of "x"; list it only when it was installed on its own.
+            if (Path.GetExtension(dir) is ".install" or ".portable" or ".app" && Directory.Exists(Path.ChangeExtension(dir, null))) continue;
             var spec = Directory.EnumerateFiles(dir, "*.nuspec").FirstOrDefault();
             if (spec is null || Parse(File.ReadAllText(spec)) is not { } item) continue;
             item.Details["PackageFolder"] = dir;

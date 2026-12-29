@@ -94,6 +94,7 @@ public static partial class Analyzer
         else if (i.PackageLists.Any(l => l.Kind == "android-sdk")) Set(Compatibility.PackageManagerReinstall, "SDK packages are downloaded again with Google's sdkmanager.");
         else if (i.InstallerPath is not null) Set(Compatibility.InstallerReinstall, $"Its installer was found on this PC: {Path.GetFileName(i.InstallerPath)}.");
         else if (i.Compatibility == Compatibility.DataOnly) Set(Compatibility.DataOnly, "Only settings and lists are saved.");
+        else if (i.Method == InstallMethod.Msix && i.Category == ItemCategory.WindowsComponents) Set(Compatibility.Unsupported, "A Store component without its own window. Windows or its app installs it when needed.");
         else if (i.Method == InstallMethod.Msix) Set(data ? Compatibility.DataOnly : Compatibility.ManualRestore, "No package identifier was found. Install it again from the Microsoft Store" + (data ? "; its data can be saved." : "."));
         else if (i.Category == ItemCategory.DriversAndHardware) Set(Compatibility.ManualRestore, "Hardware software depends on the exact device. Get the current version from the manufacturer.");
         else if (i.Category == ItemCategory.WindowsComponents) Set(Compatibility.Unsupported, "A component that other programs or Windows install when they need it.");
@@ -108,7 +109,7 @@ public static partial class Analyzer
 
     public static string Label(string manager) => manager switch { "msstore" => "the Microsoft Store", "chocolatey" => "Chocolatey", "scoop" => "Scoop", "nvm" => "NVM for Windows", "steam" => "Steam", "epic" => "Epic Games", _ => manager };
 
-    [GeneratedRegex(@"redistributable|\bruntime\b|vulkan runtime|webview2|windows sdk|\.net framework|directx|update health|windows software development kit|^vs_|^icecap|^windows (app|desktop)|language pack|targeting pack", RegexOptions.IgnoreCase)] private static partial Regex Component();
+    [GeneratedRegex(@"redistributable|odbc driver|ole db driver|\bruntime\b|vulkan runtime|webview2|windows sdk|\.net framework|directx|update health|windows software development kit|^vs_|^icecap|^windows (app|desktop)|language pack|targeting pack", RegexOptions.IgnoreCase)] private static partial Regex Component();
     [GeneratedRegex(@"\bdrivers?\b|graphics driver|chipset|realtek|synaptics|geforce|radeon|nvidia|armoury|logitech|razer|corsair|bluetooth|touchpad", RegexOptions.IgnoreCase)] private static partial Regex Hardware();
     [GeneratedRegex(@"nvidia|advanced micro|amd|intel|realtek|asus|msi|gigabyte|logitech|razer|corsair|elgato|synaptics", RegexOptions.IgnoreCase)] private static partial Regex HardwareVendor();
     [GeneratedRegex(@"\b(sdk|ide|studio code|compiler|debugger|postman|insomnia|dbeaver|mysql|postgresql|mongodb|sql server|github|gitkraken|sourcetree|tortoise|wireshark|cmake|terraform|kubectl|helm|vagrant|virtualbox|jetbrains|toolbox)\b", RegexOptions.IgnoreCase)] private static partial Regex Dev();
