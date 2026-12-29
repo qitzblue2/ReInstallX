@@ -76,6 +76,16 @@ public sealed class RealMachineTests(ITestOutputHelper log)
     }
 
     [Fact]
+    public async Task A_program_left_running_does_not_hold_up_the_step()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var r = await WindowsPlatform.Create().Processes.RunAsync(new() { File = Path.Combine(Environment.SystemDirectory, "cmd.exe"), RawArgs = "/c echo done & start /b ping -n 60 127.0.0.1", Timeout = TimeSpan.FromSeconds(50) });
+        Assert.True(r.Ok, r.Error);
+        Assert.Contains("done", r.Output);
+        Assert.True(clock.Elapsed.TotalSeconds < 30, clock.Elapsed.ToString());
+    }
+
+    [Fact]
     public void Dpapi_round_trip() => Assert.Equal("pä$$", WindowsSecret.Unprotect(WindowsSecret.Protect("pä$$")));
 
     [Fact]

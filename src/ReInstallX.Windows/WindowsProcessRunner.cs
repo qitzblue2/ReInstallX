@@ -65,7 +65,14 @@ public sealed class WindowsProcessRunner(IRegistry registry) : IProcessRunner
         if (!request.UseShell) { p.StandardInput.Close(); p.BeginOutputReadLine(); p.BeginErrorReadLine(); }
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(request.Timeout);
-        try { await p.WaitForExitAsync(limit.Token); }
+        try
+        {
+            // WaitForExitAsync also waits for the output to end, and a program that an installer leaves running keeps it
+            // open. Once the process itself is gone, the rest of the output gets a few seconds.
+            var all = p.WaitForExitAsync(limit.Token);
+            while (!all.IsCompleted && !p.HasExited) await Task.WhenAny(all, Task.Delay(250, CancellationToken.None));
+            if (await Task.WhenAny(all, Task.Delay(5000, CancellationToken.None)) == all) await all;
+        }
         catch (OperationCanceledException)
         {
             try { p.Kill(true); } catch (Exception e) when (e is InvalidOperationException or Win32Exception or AggregateException) { }
