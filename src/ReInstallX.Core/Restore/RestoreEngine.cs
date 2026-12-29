@@ -132,7 +132,7 @@ public sealed class RestoreEngine
             if (!visiting.Add(i.App.Id)) return;
             var deps = i.App.Dependencies.Concat(i.App.Method switch { InstallMethod.Steam => ["steam"], InstallMethod.Epic => ["epic-games"], _ => Array.Empty<string>() });
             foreach (var d in deps)
-                foreach (var x in _items.Values.Where(x => _sel.ContainsKey(x.App.Id) && x != i && (x.App.Id == d || x.App.HandlerId == d) && !(x.App.HandlerId == i.App.HandlerId))) Visit(x);
+                foreach (var x in _items.Values.Where(x => _sel.ContainsKey(x.App.Id) && x != i && (x.App.Id == d || x.App.HandlerId == d) && !(x.App.HandlerId == i.App.HandlerId)).OrderBy(x => x.App.Runtime?.IsDefault == true)) Visit(x);
             result.Add(i);
         }
         foreach (var i in _items.Values.Where(i => _sel.ContainsKey(i.App.Id)).OrderBy(i => i.App.Runtime?.IsDefault == true).ThenBy(i => i.App.Name, StringComparer.OrdinalIgnoreCase)) Visit(i);
