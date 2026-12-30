@@ -50,7 +50,7 @@ public sealed partial class CleanupVm(MainVm main) : PageVm
     public bool NoFiles => Files.Count == 0;
     public bool HasDownloads => Downloads.Count > 0;
     public bool HasOutcomes => Outcomes.Count > 0;
-    public string NoAppsText => _usage is { HasRecords: false } ? "Windows is set not to record which programs you start, so unused ones cannot be recognised. They are all listed below." : $"No application was found that you have certainly not used for {Periods[Period]}.";
+    public string NoAppsText => _usage is { HasRecords: false } ? "Windows has no record of the programs you started, so unused ones cannot be recognised for certain." : $"No application was found that you have certainly not used for {Periods[Period]}.";
     public string Total
     {
         get
