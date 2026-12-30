@@ -13,6 +13,7 @@ Windows 10 (version 1809 or later) and Windows 11, 64-bit. Works with standard a
 - [Restore after a reset](#restore-after-a-reset)
 - [What is restored, and what is not](#what-is-restored-and-what-is-not)
 - [Passwords, keys and encryption](#passwords-keys-and-encryption)
+- [Clean up a PC](#clean-up-a-pc)
 - [Other features](#other-features)
 - [Build from source](#build-from-source)
 - [Add support for another application](#add-support-for-another-application)
@@ -106,6 +107,26 @@ taken from files you already have. ReInstallX never searches third-party downloa
   PBKDF2-SHA512 (600,000 rounds). `backup_info.json` stays readable and shows the PC name, dates, and totals.
 - **A forgotten password cannot be recovered.**
 - Without a password, anyone who has the drive can read your files.
+
+## Clean up a PC
+
+**Cleanup** finds applications you have not used for a month (or 3, 6 or 12 months) and files that only take up space. It
+shows everything first, and removes only what is ticked, after you confirm.
+
+| | Ticked for you | What happens |
+|---|---|---|
+| Applications with a last use longer ago than the chosen time | Yes | Removed with their own uninstaller. Their settings usually stay. |
+| Applications without a record of use, development tools, and programs with background parts | No | Listed as "Not certain" |
+| Temporary files older than a week, crash reports, File Explorer previews, browser caches | Yes | Deleted. Windows and the browsers create them again. |
+| File Explorer's recent files list, Recycle Bin | No | Deleted for good |
+| Files lying in Downloads that have not changed in the chosen time | No | Moved to the Recycle Bin |
+
+- The last use comes from Windows' own record of started programs, from Steam, and from changes to a program's settings. Windows
+  does not record everything: a program that is only started by another one can look unused. **Read the list before you confirm.**
+- Windows components, drivers, runtimes, Microsoft Edge, running programs, and programs that others need are never offered.
+  Epic games, portable programs, and Chocolatey or Scoop packages are not offered either; remove those with their own tools.
+- Uninstalling cannot be undone. Back an application up first if you may want it back.
+- Documents, pictures and other personal folders are never touched.
 
 ## Other features
 

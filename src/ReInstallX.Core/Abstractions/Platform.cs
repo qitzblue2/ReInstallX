@@ -132,6 +132,14 @@ public interface IElevatedOperations
     Task<ElevatedResult> RunAsync(ElevatedRequest request, CancellationToken ct = default);
 }
 
+public interface IRecycleBin
+{
+    (long Bytes, long Count) Measure();
+    void Empty();
+    /// <summary>False when the file could not be moved there. It is then still in its place.</summary>
+    bool Recycle(string file);
+}
+
 /// <summary>Everything the engines need from the operating system.</summary>
 public sealed class Platform
 {
@@ -142,5 +150,6 @@ public sealed class Platform
     public required ISignatureVerifier Signatures { get; init; }
     public required IDriveProvider Drives { get; init; }
     public required IElevatedOperations Elevated { get; init; }
+    public required IRecycleBin RecycleBin { get; init; }
     public required Util.KnownPaths Paths { get; init; }
 }

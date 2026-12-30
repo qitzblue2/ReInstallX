@@ -15,6 +15,7 @@
             <DataTemplate DataType="{x:Type vm:BackupVm}"><v:BackupView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:RestoreVm}"><v:RestoreView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:HistoryVm}"><v:HistoryView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CleanupVm}"><v:CleanupView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SettingsVm}"><v:SettingsView/></DataTemplate>
         </ResourceDictionary>
     </Application.Resources>

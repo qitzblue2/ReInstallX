@@ -57,6 +57,7 @@ public sealed class SteamScanner : IScanner
                 if (s?.Str("appid") is not { } id || s.Str("name") is not { } name || name == "Steamworks Common Redistributables") continue;
                 ctx.Items.Add(new AppItem
                 {
+                    Details = { ["LastPlayed"] = s.Str("LastPlayed") ?? "" },
                     Name = name, Method = InstallMethod.Steam, Category = ItemCategory.Games, Sources = ["Steam"],
                     Packages = [new("steam", id)], SizeBytes = long.TryParse(s.Str("SizeOnDisk"), out var b) ? b : 0,
                     Version = s.Str("buildid") is { } build ? "build " + build : null,

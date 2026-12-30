@@ -58,6 +58,14 @@ public sealed class AppServices
     }
 
     public void SetScan(ScanResult r) { Scan = r; ScanChanged?.Invoke(); }
+    /// <summary>Takes removed applications off the list, without a complete new scan.</summary>
+    public void Forget(IReadOnlySet<string> ids)
+    {
+        if (Scan is null || ids.Count == 0) return;
+        Scan.Items.RemoveAll(i => ids.Contains(i.Id));
+        Database.SaveScan(Scan);
+        SetScan(Scan);
+    }
     public void SaveSettings() => Database.Set("settings", Settings);
     public void SaveSelection(SavedSelection s) { Selection = s; Database.Set("selection", s); }
     public void NotifyDrives() => DrivesChanged?.Invoke();

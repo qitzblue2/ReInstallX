@@ -14,7 +14,7 @@ public static class WindowsPlatform
         var env = new WindowsEnvironmentStore(registry);
         return new Platform
         {
-            Registry = registry, Processes = processes, System = system, Environment = env, Signatures = new AuthenticodeVerifier(), Drives = new WindowsDrives(),
+            Registry = registry, Processes = processes, System = system, Environment = env, Signatures = new AuthenticodeVerifier(), Drives = new WindowsDrives(), RecycleBin = new WindowsRecycleBin(),
             Elevated = new ElevatedOperations(system, processes), Paths = KnownFolders()
         };
     }

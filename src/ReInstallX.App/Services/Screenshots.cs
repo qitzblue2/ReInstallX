@@ -66,6 +66,12 @@ internal static class Screenshots
         await Save(window, directory, "Walk 8 restored");
         File.Copy(restore.ReportPath!, Path.Combine(directory, "report.html"), true);
         if (restore.Steps.Count == 0 || restore.Steps.Any(s => s.Step.State is StepState.Failed)) throw new InvalidOperationException("Restoration failed: " + string.Join("; ", restore.Steps.Select(s => s.Title + " " + s.Message)));
+
+        // Only looks. Removing anything needs a confirmation, which nobody can give here.
+        vm.Go("Cleanup");
+        await vm.CleanupPage.LookCommand.ExecuteAsync(null);
+        await Save(window, directory, "Walk 9 cleanup");
+        if (!vm.CleanupPage.ShowResults) throw new InvalidOperationException("Cleanup found nothing to show: " + vm.CleanupPage.Message);
     }
 
     private static async Task Until(Func<bool> done, int seconds)

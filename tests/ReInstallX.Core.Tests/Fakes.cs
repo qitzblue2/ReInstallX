@@ -85,6 +85,15 @@ public sealed class FakeElevated(TestPc pc) : IElevatedOperations
     }
 }
 
+public sealed class FakeRecycleBin : IRecycleBin
+{
+    public List<string> Files { get; } = [];
+    public bool Refuse { get; set; }
+    public (long, long) Measure() => (Files.Count * 10, Files.Count);
+    public void Empty() => Files.Clear();
+    public bool Recycle(string file) { if (Refuse) return false; File.Delete(file); Files.Add(file); return true; }
+}
+
 /// <summary>A pretend Windows PC in a temporary folder.</summary>
 public sealed class TestPc : IDisposable
 {
@@ -96,6 +105,7 @@ public sealed class TestPc : IDisposable
     public FakeSignatures Signatures { get; } = new();
     public FakeDrives Drives { get; } = new();
     public FakeElevated Elevated { get; }
+    public FakeRecycleBin Bin { get; } = new();
     public KnownPaths Paths { get; }
     public Platform Platform { get; }
 
@@ -109,7 +119,7 @@ public sealed class TestPc : IDisposable
             ["PROGRAMFILES"] = P("Program Files"), ["PROGRAMFILES(X86)"] = P("Program Files (x86)"), ["WINDIR"] = P("Windows"), ["DOCUMENTS"] = P("Users", user, "Documents"), ["DOWNLOADS"] = P("Users", user, "Downloads")
         }) { SystemDrive = Root };
         Elevated = new(this);
-        Platform = new() { Registry = Registry, Processes = Processes, Environment = Env, System = System, Signatures = Signatures, Drives = Drives, Elevated = Elevated, Paths = Paths };
+        Platform = new() { Registry = Registry, Processes = Processes, Environment = Env, System = System, Signatures = Signatures, Drives = Drives, RecycleBin = Bin, Elevated = Elevated, Paths = Paths };
     }
 
     public string Path_(string token) => Paths.Expand(token);

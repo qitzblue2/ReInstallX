@@ -23,15 +23,16 @@ public sealed partial class MainVm : ObservableObject
     public ScanVm ScanPage { get; }
     public AppsVm AppsPage { get; }
     public RestoreVm RestorePage { get; }
+    public CleanupVm CleanupPage { get; }
     private HashSet<string> _seen = [];
 
     public MainVm(AppServices s)
     {
         Services = s;
         Selection = new(s);
-        ScanPage = new(this); AppsPage = new(this); RestorePage = new(this);
+        ScanPage = new(this); AppsPage = new(this); RestorePage = new(this); CleanupPage = new(this);
         Nav = [new("Dashboard", "\uE80F", new DashboardVm(this)), new("Scan PC", "\uE721", ScanPage), new("Applications", "\uE71D", AppsPage), new("Development Environments", "\uE943", new DevVm(this)),
-            new("Backup", "\uE74E", new BackupVm(this)), new("Restore", "\uE777", RestorePage), new("Backup History", "\uE81C", new HistoryVm(this)), new("Settings", "\uE713", new SettingsVm(this))];
+            new("Backup", "\uE74E", new BackupVm(this)), new("Restore", "\uE777", RestorePage), new("Backup History", "\uE81C", new HistoryVm(this)), new("Cleanup", "\uE74D", CleanupPage), new("Settings", "\uE713", new SettingsVm(this))];
         _seen = Services.FindBackups().Select(b => b.Folder).ToHashSet();
         Go(s.StartedFromBackup ? "Restore" : "Dashboard");
     }
